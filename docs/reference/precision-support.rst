@@ -1214,8 +1214,8 @@ Fixed-point emulation for float32 and float64 matrix multiplication
 
 ROCm libraries can emulate float64 and float32 matrix multiplication on
 low-precision matrix cores using the **Ozaki scheme**, a decomposition that
-recovers a
-high-precision matrix product from repeated low-precision matrix operations.
+recovers a high-precision matrix product from repeated low-precision matrix
+operations.
 
 Emulation is a throughput optimization rather than a way to use a type the
 hardware doesn't support. It helps where the low-precision peak throughput
@@ -1289,9 +1289,9 @@ where the ratio is near or below 1.0x, such as MI300X for float64, emulation has
 nothing to offer and the native path is the better choice.
 
 This is why emulation defaults to a performance-gated strategy rather than
-running unconditionally: the library predicts whether emulation beats the native
-path for a given problem size and device, and uses the native path when it
-doesn't.
+running unconditionally: the library predicts whether emulation beats the
+native path for a given problem size and device, and uses the native path
+when it doesn't.
 
 Library support
 ---------------
@@ -1348,8 +1348,8 @@ low-precision GEMM:
 
 Accuracy improves in proportion to the slice count, but the number of inner
 GEMMs grows quadratically with it: 3 multiplications for 2 slices, 15 for 5
-slices, and 55 for 10 slices. This formulation was introduced by Ozaki, Ogita,
-Oishi, and Rump
+slices, and 55 for 10 slices. This formulation was introduced by
+Ozaki, Ogita, Oishi, and Rump
 (DOI: `10.1007/s11075-011-9478-1 <https://doi.org/10.1007/s11075-011-9478-1>`_).
 
 **Ozaki Scheme II** applies diagonal power-of-two scaling to each operand and
@@ -1375,15 +1375,15 @@ the residues:
 
 Because the scaling is by powers of two, undoing it to return :math:`C` to
 floating point is exact. Each modulus adds exactly one inner GEMM, so the cost
-grows linearly with the precision recovered. This formulation was
-proposed by Ozaki, Uchino, and Imamura
+grows linearly with the precision recovered. This formulation was proposed by
+Ozaki, Uchino, and Imamura
 (arXiv: `2504.08009 <https://arxiv.org/abs/2504.08009>`_).
 
 hipBLASLt implements Ozaki Scheme II. The linear cost matters most at the
 float64 target: reaching the accuracy of a native double-precision general
 matrix multiply (DGEMM) takes 14 to 16 moduli, and at that count Ozaki I's
 quadratic cost is no longer practical. A float32 target needs about half as
-many.
+many passes.
 
 .. _precision_support_emulation_substrate:
 
@@ -1478,9 +1478,8 @@ moduli and run faster. The defaults request full precision for the type.
       - 1.19e-7
 
 The configurable range is 1 to 52 mantissa bits for float64 and 1 to 23 for
-float32.
-As an example of trading accuracy for speed, a target of 26 mantissa bits
-yields a relative accuracy of roughly 1e-8.
+float32. As an example of trading accuracy for speed, a target of 26
+mantissa bits yields a relative accuracy of roughly 1e-8.
 
 ADP can't always reach the requested target. If the dynamic range of the input
 is too wide for any supported moduli count to satisfy the target, hipBLASLt
