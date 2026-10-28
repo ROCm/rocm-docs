@@ -1212,7 +1212,7 @@ The full list of the ``hipDataType`` enumeration listed in `library_types.h <htt
 Fixed-point emulation for float32 and float64 matrix multiplication
 ===================================================================
 
-ROCm libraries can emulate float64 and float32 matrix multiplication on
+ROCm can emulate float64 and float32 matrix multiplication on
 low-precision matrix cores using the **Ozaki scheme**, a decomposition that
 recovers a high-precision matrix product from repeated low-precision matrix
 operations.
@@ -1296,8 +1296,8 @@ when it doesn't.
 Library support
 ---------------
 
-Emulation is exposed by more than one ROCm library, but what each one does on
-AMD hardware differs. Check the backend column before relying on it.
+The following table lists the ROCm libraries that provide fixed-point emulation
+and the AMD GPUs they support it on.
 
 .. list-table::
     :header-rows: 1
@@ -1313,11 +1313,6 @@ AMD hardware differs. Check the backend column before relying on it.
       - AMD Instinct MI350X and MI355X
       - Emulates float64 (``HIP_R_64F``) and float32 (``HIP_R_32F``) GEMM on an
         int8 substrate, using Ozaki Scheme II.
-
-    *
-      - :doc:`hipSOLVER <hipsolver:index>`
-      - ?
-      - Exposes a configuration API for float64 fixed-point emulation.
 
 In hipBLASLt, the feature is opt-in through either an environment variable or a
 per-matmul descriptor attribute. When emulation is enabled but can't be applied,
