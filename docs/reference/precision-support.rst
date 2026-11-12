@@ -1241,10 +1241,12 @@ into effective high-precision throughput.
 
 The following table compares theoretical peak throughput from published
 specifications. The two emulated columns are derived rather than measured: they
-divide int8 peak throughput by the number of int8 passes Ozaki Scheme II needs,
-which is 16 passes for a float64 target and 8 for a float32 target. The figure
-in parentheses compares the emulated result against the same device's native
-throughput for that type.
+divide int8 peak throughput by an estimated number of int8 passes for Ozaki II,
+15 for a float64 target and 8 for a float32 target. The float64 count is the
+upper end of the range in the Ozaki II paper's experiments. The actual count
+depends on the input (see :ref:`precision_support_emulation_precision`). The
+figure in parentheses compares the emulated result against the same device's
+native throughput for that type.
 
 .. list-table::
     :header-rows: 1
@@ -1263,7 +1265,7 @@ throughput for that type.
       - 163
       - 163
       - 2600
-      - 163 (1.0x)
+      - 173 (1.1x)
       - 325 (2.0x)
 
     *
@@ -1271,7 +1273,7 @@ throughput for that type.
       - 72.1
       - 144
       - 4600
-      - 288 (4.0x)
+      - 307 (4.3x)
       - 575 (4.0x)
 
     *
@@ -1279,7 +1281,7 @@ throughput for that type.
       - 78.6
       - 157
       - 5000
-      - 313 (4.0x)
+      - 333 (4.2x)
       - 625 (4.0x)
 
 These are ceilings, not expected speedups. They ignore the bandwidth-bound
@@ -1312,7 +1314,7 @@ and the AMD GPUs they support it on.
       - :doc:`hipBLASLt <hipblaslt:index>`
       - AMD Instinct MI350X and MI355X
       - Emulates float64 (``HIP_R_64F``) and float32 (``HIP_R_32F``) GEMM on an
-        int8 substrate, using Ozaki Scheme II.
+        int8 substrate, using Ozaki II.
 
 In hipBLASLt, the feature is opt-in through either an environment variable or a
 per-matmul descriptor attribute. When emulation is enabled but can't be applied,
@@ -1342,12 +1344,16 @@ low-precision GEMM:
    AB \approx \sum_{p=1}^{S_A} \sum_{q=1}^{S_B} A^{(p)} B^{(q)}
 
 Accuracy improves in proportion to the slice count, but the number of inner
-GEMMs grows quadratically with it: 3 multiplications for 2 slices, 15 for 5
-slices, and 55 for 10 slices. This formulation was introduced by
+GEMMs grows quadratically with it. This formulation was introduced by
 Ozaki, Ogita, Oishi, and Rump
 (DOI: `10.1007/s11075-011-9478-1 <https://doi.org/10.1007/s11075-011-9478-1>`_).
+Multiplying every slice pair, as in the preceding equation, costs
+:math:`S_A S_B` GEMMs: 4 for two slices per operand and 9 for three. A cheaper
+set pairs only the slices with :math:`p + q \le S + 1`, which needs
+:math:`S(S+1)/2` products: 3 for two slices, 6 for three, and 55 for ten
+(arXiv: `2504.08009 <https://arxiv.org/abs/2504.08009>`_, Section 2.2).
 
-**Ozaki Scheme II** applies diagonal power-of-two scaling to each operand and
+**Ozaki II** applies diagonal power-of-two scaling to each operand and
 rounds the result to integer matrices :math:`\tilde{A}` and :math:`\tilde{B}`.
 It then works modulo a set of pairwise coprime moduli :math:`m_1, \dots, m_s`
 whose product is :math:`M = \prod_{i=1}^{s} m_i`. Reducing the scaled operands
@@ -1374,11 +1380,13 @@ grows linearly with the precision recovered. This formulation was proposed by
 Ozaki, Uchino, and Imamura
 (arXiv: `2504.08009 <https://arxiv.org/abs/2504.08009>`_).
 
-hipBLASLt implements Ozaki Scheme II. The linear cost matters most at the
-float64 target: reaching the accuracy of a native double-precision general
-matrix multiply (DGEMM) takes 14 to 16 moduli, and at that count Ozaki I's
-quadratic cost is no longer practical. A float32 target needs about half as
-many passes.
+hipBLASLt implements Ozaki II. The linear cost matters most at the float64
+target: in the Ozaki II paper's experiments, reaching the accuracy of a native
+double-precision general matrix multiply (DGEMM) takes 14 to 15 moduli, and at
+that count Ozaki I's quadratic cost is no longer practical. A float32 target
+needs about half as many passes. hipBLASLt doesn't use a fixed count: it selects
+the number of moduli for each input, as described in
+:ref:`precision_support_emulation_precision`.
 
 .. _precision_support_emulation_substrate:
 
@@ -1432,7 +1440,7 @@ before the accumulation itself introduces error.
 float16 and bfloat16 carry the most mantissa bits into the product, but leave
 too little headroom to accumulate a long dot product exactly, so they would
 require splitting the contraction along ``K``. int8 gives both the widest
-headroom and exact integer arithmetic, which is what Ozaki Scheme II's modular
+headroom and exact integer arithmetic, which is what Ozaki II's modular
 reduction needs. This is why hipBLASLt uses it.
 
 A float8 substrate is viable and reaches the same accuracy, but float8 (E4M3)
@@ -1440,6 +1448,8 @@ represents only a narrow range of integers exactly, so a modular scheme needs
 additional decomposition and substantially more passes than the int8 equivalent.
 It becomes attractive on architectures whose float8 throughput is far above
 their int8 throughput.
+
+.. _precision_support_emulation_precision:
 
 Precision and cost
 ------------------
