@@ -1324,41 +1324,78 @@ The Ozaki scheme
 ----------------
 
 The Ozaki scheme recovers a high-precision matrix product from a low-precision
-matrix instruction by decomposing each operand into parts the instruction can
-represent exactly, multiplying the parts, and reassembling the result. It takes
+matrix instruction. It decomposes each operand into parts the instruction can
+represent exactly, multiplies the parts, and reassembles the result. It takes
 two forms, which differ in how they decompose the operands and therefore in how
-their cost grows.
+their cost grows: quadratically with the precision recovered for Ozaki I,
+linearly for Ozaki II. Ozaki I relies on floating-point multiplies with a wider
+accumulation than the multiply itself, so it maps to float8, float16, or
+bfloat16 instructions with float32 accumulation. Ozaki II works on integers, so
+int8 with int32 accumulation is its natural fit.
 
-**Ozaki I** splits each operand's mantissa into a sum of low-precision slices,
-each of which the matrix instruction represents exactly:
+The difference in cost matters most at the float64 target. In the Ozaki II
+paper's experiments, reaching the accuracy of a native double-precision general
+matrix multiply (DGEMM) takes 14 to 15 Ozaki II passes, and at that count the
+quadratic growth of Ozaki I is no longer practical. A float32 target needs about
+half as many.
+
+Ozaki I
+^^^^^^^
+
+Ozaki I splits each operand's mantissa into a sum of low-precision slices. The
+first slice holds the leading bits of each element, the second holds the leading
+bits of what remains, and so on, so every slice is a value the matrix
+instruction's input type represents exactly. With :math:`S_A` slices of
+:math:`A` and :math:`S_B` slices of :math:`B`, each operand is the sum of its
+slices, up to the bits the last slice leaves out:
 
 .. math::
 
    A \approx \sum_{p=1}^{S_A} A^{(p)}, \qquad B \approx \sum_{q=1}^{S_B} B^{(q)}
 
-The product is then the sum of all slice-pair products, each one an ordinary
-low-precision GEMM:
+Matrix multiplication distributes over these sums, so the product of the two
+operands is the sum of all slice-pair products. Each pair product is an ordinary
+low-precision GEMM, and the wider accumulator adds the pair products without
+losing the bits the slices carried. Ozaki, Ogita, Oishi, and Rump introduced
+this formulation
+(DOI: `10.1007/s11075-011-9478-1 <https://doi.org/10.1007/s11075-011-9478-1>`_):
 
 .. math::
 
    AB \approx \sum_{p=1}^{S_A} \sum_{q=1}^{S_B} A^{(p)} B^{(q)}
 
-Accuracy improves in proportion to the slice count, but the number of inner
-GEMMs grows quadratically with it. This formulation was introduced by
-Ozaki, Ogita, Oishi, and Rump
-(DOI: `10.1007/s11075-011-9478-1 <https://doi.org/10.1007/s11075-011-9478-1>`_).
-Multiplying every slice pair, as in the preceding equation, costs
-:math:`S_A S_B` GEMMs: 4 for two slices per operand and 9 for three. A cheaper
-set pairs only the slices with :math:`p + q \le S + 1`, which needs
-:math:`S(S+1)/2` products: 3 for two slices, 6 for three, and 55 for ten
+Accuracy improves with the slice count, but the number of inner GEMMs grows
+quadratically with it. Multiplying every slice pair, as in the preceding
+equation, costs :math:`S_A S_B` GEMMs: 4 for two slices per operand and 9 for
+three.
+
+A cheaper set pairs only the slices with :math:`p + q \le S + 1`, which needs
+:math:`S(S+1)/2` products: 3 for two slices, 6 for three, and 55 for ten. When
+the last slice holds the remaining low-order bits, that set is exact. Dropping
+the remainder terms leaves an approximation whose error shrinks geometrically
+with each added slice
 (arXiv: `2504.08009 <https://arxiv.org/abs/2504.08009>`_, Section 2.2).
 
-**Ozaki II** applies diagonal power-of-two scaling to each operand and
-rounds the result to integer matrices :math:`\tilde{A}` and :math:`\tilde{B}`.
-It then works modulo a set of pairwise coprime moduli :math:`m_1, \dots, m_s`
-whose product is :math:`M = \prod_{i=1}^{s} m_i`. Reducing the scaled operands
-modulo each :math:`m_i` gives one int8 GEMM per modulus, accumulated exactly in
-int32:
+.. note::
+
+   For float8 and float16 slices, the split first scales each row of
+   :math:`A` and column of :math:`B` by a power of two so the largest magnitude
+   lands near the top of the format's range. float8 (E4M3) has little dynamic
+   range below 1.0, so unscaled small values would lose low slices to
+   underflow. Power-of-two scaling is exactly reversible, so the reconstruction
+   step divides it out with no rounding. The float32-output matrix instruction
+   accumulates the slice products in float32, so the summation doesn't discard
+   the precision recovered by slicing.
+
+Ozaki II
+^^^^^^^^
+
+Ozaki II applies diagonal power-of-two scaling to each operand and rounds the
+result to integer matrices :math:`\tilde{A}` and :math:`\tilde{B}`. It then
+works modulo a set of pairwise coprime moduli :math:`m_1, \dots, m_r` whose
+product is :math:`M = \prod_{i=1}^{r} m_i`. With moduli below 128, every residue
+fits in an int8. Reducing the scaled operands modulo each :math:`m_i` gives one
+int8 GEMM per modulus, accumulated exactly in int32:
 
 .. math::
 
@@ -1366,25 +1403,20 @@ int32:
    \tilde{A}_i \equiv \tilde{A} \pmod{m_i}, \qquad
    \tilde{B}_i \equiv \tilde{B} \pmod{m_i}
 
-The Chinese Remainder Theorem then reassembles the exact integer product from
-the residues:
+The Chinese Remainder Theorem (CRT) then reassembles the exact integer product
+from the residues:
 
 .. math::
 
-   C \equiv \sum_{i=1}^{s} C_i M_i N_i \pmod{M}, \qquad
+   C \equiv \sum_{i=1}^{r} C_i M_i N_i \pmod{M}, \qquad
    M_i = \frac{M}{m_i}, \qquad N_i \equiv M_i^{-1} \pmod{m_i}
 
 Because the scaling is by powers of two, undoing it to return :math:`C` to
 floating point is exact. Each modulus adds exactly one inner GEMM, so the cost
-grows linearly with the precision recovered. This formulation was proposed by
-Ozaki, Uchino, and Imamura
-(arXiv: `2504.08009 <https://arxiv.org/abs/2504.08009>`_).
+grows linearly with the precision recovered. Ozaki, Uchino, and Imamura proposed
+this formulation (arXiv: `2504.08009 <https://arxiv.org/abs/2504.08009>`_).
 
-hipBLASLt implements Ozaki II. The linear cost matters most at the float64
-target: in the Ozaki II paper's experiments, reaching the accuracy of a native
-double-precision general matrix multiply (DGEMM) takes 14 to 15 moduli, and at
-that count Ozaki I's quadratic cost is no longer practical. A float32 target
-needs about half as many passes. hipBLASLt doesn't use a fixed count: it selects
+hipBLASLt implements Ozaki II. It doesn't use a fixed moduli count: it selects
 the number of moduli for each input, as described in
 :ref:`precision_support_emulation_precision`.
 
