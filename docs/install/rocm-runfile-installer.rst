@@ -330,7 +330,7 @@ The **ROCm Options** menu can include or exclude ROCm from the installation and 
      For multi-architecture installs from the current **ROCm Install Path**, the GUI interface will uninstall all architectures.
      To uninstall specific GPU architectures, use the command line interface for uninstall.
 
-  .. image:: images/rocm-runfile-rocm-menu-uninstall-3c.png
+  .. image:: ../data/how-to/rocm-runfile-rocm-menu-uninstall-3c.png
      :width: 800
      :alt: The ROCm Uninstall user interface menu for the ROCm Runfile Installer
 
