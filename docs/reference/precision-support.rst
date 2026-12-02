@@ -3,8 +3,9 @@
   :keywords: precision, data types, HIP types, int8, float8, float8 (E4M3),
              float8 (E5M2), bfloat8, float16, half, bfloat16, tensorfloat32,
              float, float32, float64, double, AMD data types, HIP data types,
-             ROCm precision, ROCm data types, fixed-point emulation,
-             Ozaki Scheme II, float64 emulation, float32 emulation
+             ROCm precision, ROCm data types, floating-point emulation,
+             fixed-point emulation, Ozaki Scheme II, float64 emulation,
+             float32 emulation
 
 *************************************************************
 Data types and precision support
@@ -1209,8 +1210,8 @@ The full list of the ``hipDataType`` enumeration listed in `library_types.h <htt
 
 .. _precision_support_fixed_point_emulation:
 
-Fixed-point emulation for float32 and float64 matrix multiplication
-===================================================================
+Emulating float32 and float64 matrix multiplication
+===================================================
 
 :doc:`hipBLASLt <hipblaslt:index>` can emulate float64 (``HIP_R_64F``) and
 float32 (``HIP_R_32F``) general matrix multiply (GEMM) on int8 matrix cores
