@@ -1243,15 +1243,25 @@ needed at full precision. The ratio to native throughput is in parentheses.
 
 .. list-table::
     :header-rows: 1
-    :widths: 26,12,12,12,19,19
+    :widths: 32,13,13,12,15,15
 
     *
       - Device
-      - Native float64 TFLOP/s
-      - Native float32 TFLOP/s
-      - int8 TOP/s
-      - Emulated float64 TFLOP/s
-      - Emulated float32 TFLOP/s
+      - | Native
+        | float64
+        | (TFLOP/s)
+      - | Native
+        | float32
+        | (TFLOP/s)
+      - | Native
+        | int8
+        | (TOP/s)
+      - | Emulated
+        | float64
+        | (TFLOP/s)
+      - | Emulated
+        | float32
+        | (TFLOP/s)
 
     *
       - MI300X (CDNA3)
