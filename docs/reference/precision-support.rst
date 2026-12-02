@@ -1212,334 +1212,157 @@ The full list of the ``hipDataType`` enumeration listed in `library_types.h <htt
 Fixed-point emulation for float32 and float64 matrix multiplication
 ===================================================================
 
-ROCm can emulate float64 and float32 matrix multiplication on
-low-precision matrix cores using the **Ozaki scheme**, a decomposition that
-recovers a high-precision matrix product from repeated low-precision matrix
-operations.
+:doc:`hipBLASLt <hipblaslt:index>` can emulate float64 (``HIP_R_64F``) and
+float32 (``HIP_R_32F``) general matrix multiply (GEMM) on int8 matrix cores
+using the **Ozaki scheme**, which decomposes high-precision operands, runs
+repeated low-precision matrix operations, and reassembles the product. Routines
+that run their GEMMs through hipBLASLt can use it. hipBLASLt supports emulation
+on AMD Instinct MI350X and MI355X GPUs and on RDNA3, RDNA3.5, and RDNA4 GPUs
+(``gfx1100``, ``gfx1101``, ``gfx1102``, ``gfx1150``, ``gfx1151``, ``gfx1152``,
+``gfx1200``, and ``gfx1201``).
 
-Emulation is a throughput optimization rather than a way to use a type the
-hardware doesn't support. It helps where the low-precision peak throughput
-greatly exceeds float64 or float32 peak throughput, so that running several
-low-precision passes still costs less than one native pass. Because the
-emulated operation is a matrix multiplication, the technique applies to any
-routine built on GEMM, not only to GEMM itself.
-
-The scheme doesn't depend on which low-precision format carries it. Any matrix
-instruction that multiplies its inputs and accumulates them without rounding
-can serve as the substrate, which in practice means int8 accumulating into
-int32, or float8 accumulating into float32. The substrate sets how many passes a
-given accuracy target costs, so which one wins depends on the relative
-throughput of each format on a given architecture. For a comparison, see
-:ref:`precision_support_emulation_substrate`.
+Emulation is opt-in through either an environment variable or an emulated
+compute type set on the matrix multiplication descriptor. When emulation is
+enabled but cannot be applied, hipBLASLt falls back to the native GEMM path
+automatically.
 
 Hardware trends
 ---------------
 
-Across accelerator generations, low-precision matrix throughput has grown faster
-than native float64 and float32 throughput. Emulation converts that surplus
-into effective high-precision throughput.
+Emulation is a throughput optimization. On AMD Instinct (CDNA) GPUs, int8
+matrix throughput has grown faster than native float64 and float32 throughput.
+On AMD Radeon GPUs and Ryzen AI APUs (RDNA3, RDNA3.5, and RDNA4 architectures),
+matrix cores have no float64 or float32 instructions, so native float64 and
+float32 GEMMs run on the vector units while emulation moves them onto the int8
+matrix cores.
 
-The following table compares theoretical peak throughput from published
-specifications. The two emulated columns are derived rather than measured: they
-divide int8 peak throughput by an estimated number of int8 passes for Ozaki II,
-15 for a float64 target and 8 for a float32 target. The float64 count is the
-upper end of the range in the Ozaki II paper's experiments. The actual count
-depends on the input (see :ref:`precision_support_emulation_precision`). The
-figure in parentheses compares the emulated result against the same device's
-native throughput for that type.
+The following table compares theoretical peak throughput against derived
+Ozaki II ceilings. Each ceiling is the int8 peak divided by the number of int8
+GEMMs: 16 for float64 and 8 for float32, a conservative estimate of the moduli
+needed at full precision. The ratio to native throughput is in parentheses.
 
 .. list-table::
     :header-rows: 1
-    :widths: 16,15,15,15,20,19
+    :widths: 26,12,12,12,19,19
 
     *
       - Device
-      - float64 TFLOP/s
-      - float32 TFLOP/s
+      - Native float64 TFLOP/s
+      - Native float32 TFLOP/s
       - int8 TOP/s
       - Emulated float64 TFLOP/s
       - Emulated float32 TFLOP/s
 
     *
-      - MI300X
+      - MI300X (CDNA3)
       - 163
       - 163
       - 2600
-      - 173 (1.1x)
+      - 163 (1.0x)
       - 325 (2.0x)
 
     *
-      - MI350X
+      - MI350X (CDNA4)
       - 72.1
       - 144
       - 4600
-      - 307 (4.3x)
+      - 288 (4.0x)
       - 575 (4.0x)
 
     *
-      - MI355X
+      - MI355X (CDNA4)
       - 78.6
       - 157
       - 5000
-      - 333 (4.2x)
+      - 313 (4.0x)
       - 625 (4.0x)
 
-These are ceilings, not expected speedups. They ignore the bandwidth-bound
-scaling, extraction, and reconstruction work around the int8 passes, so only
-large GEMMs with high arithmetic intensity approach them. On a device
-where the ratio is near or below 1.0x, such as MI300X for float64, emulation has
-nothing to offer and the native path is the better choice.
-
-This is why emulation defaults to a performance-gated strategy rather than
-running unconditionally: the library predicts whether emulation beats the
-native path for a given problem size and device, and uses the native path
-when it doesn't.
-
-Library support
----------------
-
-The following table lists the ROCm libraries that provide fixed-point emulation
-and the AMD GPUs they support it on.
-
-.. list-table::
-    :header-rows: 1
-    :widths: 20,35,45
+    *
+      - Radeon RX 9070 XT (RDNA4)
+      - 1.5
+      - 48.7
+      - 389
+      - 24 (16x)
+      - 49 (1.0x)
 
     *
-      - Library
-      - Support on AMD GPUs
-      - Notes
+      - Radeon PRO W7800 (RDNA3)
+      - 1.4
+      - 45.2
+      - 90.4
+      - 5.7 (4.0x)
+      - 11 (0.25x)
 
     *
-      - :doc:`hipBLASLt <hipblaslt:index>`
-      - AMD Instinct MI350X and MI355X
-      - Emulates float64 (``HIP_R_64F``) and float32 (``HIP_R_32F``) GEMM on an
-        int8 substrate, using Ozaki II.
+      - Ryzen AI Max+ 395 / Radeon 8060S (RDNA3.5)
+      - 0.93
+      - 29.7
+      - 59.4
+      - 3.7 (4.0x)
+      - 7.4 (0.25x)
 
-In hipBLASLt, the feature is opt-in through either an environment variable or a
-per-matmul descriptor attribute. When emulation is enabled but can't be applied,
-hipBLASLt falls back to the native GEMM path automatically.
+These ceilings use published theoretical peaks with dense int8 matrix rates.
+For Radeon GPUs, the float64 peak is the float32 peak (which counts dual-issue)
+divided by 32. The Radeon 8060S values are computed from 40 compute units at
+2.9 GHz. The ceilings exclude bandwidth-bound scaling and reconstruction
+overhead, so only large, compute-bound GEMMs approach them. Where the ratio is
+near or below 1.0x (MI300X for float64, or Radeon GPUs for float32), native
+execution is typically faster. By default, hipBLASLt uses a performance-gated
+strategy (``performant``) that emulates only when its performance model
+predicts that emulation is faster than the native path.
 
 The Ozaki scheme
 ----------------
 
-The Ozaki scheme recovers a high-precision matrix product from a low-precision
-matrix instruction. It decomposes each operand into parts the instruction can
-represent exactly, multiplies the parts, and reassembles the result. It takes
-two forms, which differ in how they decompose the operands and therefore in how
-their cost grows: quadratically with the precision recovered for Ozaki I,
-linearly for Ozaki II. Ozaki I relies on floating-point multiplies with a wider
-accumulation than the multiply itself, so it maps to float8, float16, or
-bfloat16 instructions with float32 accumulation. Ozaki II works on integers, so
-int8 with int32 accumulation is its natural fit.
+The Ozaki scheme decomposes high-precision operands into parts that a
+low-precision matrix instruction represents exactly, multiplies them, and
+reassembles the product. It comes in two forms:
 
-The difference in cost matters most at the float64 target. In the Ozaki II
-paper's experiments, reaching the accuracy of a native double-precision general
-matrix multiply (DGEMM) takes 14 to 15 Ozaki II passes, and at that count the
-quadratic growth of Ozaki I is no longer practical. A float32 target needs about
-half as many.
+* **Ozaki I (mantissa slicing):** Splits each operand's mantissa into
+  low-precision floating-point slices (such as float8, float16, or bfloat16)
+  and accumulates slice-pair products in float32
+  (DOI: `10.1007/s11075-011-9478-1 <https://doi.org/10.1007/s11075-011-9478-1>`_).
+  The inner GEMM count grows quadratically with the slice count (:math:`S^2`
+  for all pairs, or :math:`S(S+1)/2` for the triangular set). That is practical
+  for float32 targets (for example, 2-slice float16 or 3-slice bfloat16), but
+  not for float64.
 
-Ozaki I
-^^^^^^^
+* **Ozaki II (integer modular arithmetic):** Scales each operand by powers of
+  two into integers and reduces them modulo :math:`r` pairwise coprime moduli
+  of at most 256, stored as signed int8 residues. It then runs one exact
+  int8-to-int32 GEMM per modulus and reassembles the product with the Chinese
+  Remainder Theorem (CRT) before undoing the scaling
+  (arXiv: `2504.08009 <https://arxiv.org/abs/2504.08009>`_). Cost grows
+  linearly with precision (one int8 GEMM per modulus), taking 14 to 15 moduli
+  for native double-precision GEMM (DGEMM) accuracy and roughly half as many
+  for float32.
 
-Ozaki I splits each operand's mantissa into a sum of low-precision slices. The
-first slice holds the leading bits of each element, the second holds the leading
-bits of what remains, and so on, so every slice is a value the matrix
-instruction's input type represents exactly. With :math:`S_A` slices of
-:math:`A` and :math:`S_B` slices of :math:`B`, each operand is the sum of its
-slices, up to the bits the last slice leaves out:
+hipBLASLt implements Ozaki II on int8 because int8-to-int32 accumulation gives
+exact integer arithmetic with 17 bits of accumulator headroom above the 14-bit
+signed product. Instead of using a fixed moduli count, hipBLASLt uses Automatic
+Dynamic Precision (ADP) to select the minimum number of moduli (2 to 20 for
+float64, 2 to 12 for float32) that meets the requested mantissa-bit target
+(52 bits by default for float64, 23 bits for float32). Lower targets use fewer
+moduli and run faster. If the input dynamic range exceeds what the maximum
+number of moduli can hold, hipBLASLt falls back to the native GEMM path.
 
-.. math::
+Accuracy and limitations
+------------------------
 
-   A \approx \sum_{p=1}^{S_A} A^{(p)}, \qquad B \approx \sum_{q=1}^{S_B} B^{(q)}
+In hipBLASLt's accuracy tests, emulated results at the default full-precision
+target are at least as accurate as native DGEMM. The following limitations
+apply:
 
-Matrix multiplication distributes over these sums, so the product of the two
-operands is the sum of all slice-pair products. Each pair product is an ordinary
-low-precision GEMM, and the wider accumulator adds the pair products without
-losing the bits the slices carried. Ozaki, Ogita, Oishi, and Rump introduced
-this formulation
-(DOI: `10.1007/s11075-011-9478-1 <https://doi.org/10.1007/s11075-011-9478-1>`_):
-
-.. math::
-
-   AB \approx \sum_{p=1}^{S_A} \sum_{q=1}^{S_B} A^{(p)} B^{(q)}
-
-Accuracy improves with the slice count, but the number of inner GEMMs grows
-quadratically with it. Multiplying every slice pair, as in the preceding
-equation, costs :math:`S_A S_B` GEMMs: 4 for two slices per operand and 9 for
-three.
-
-A cheaper set pairs only the slices with :math:`p + q \le S + 1`, which needs
-:math:`S(S+1)/2` products: 3 for two slices, 6 for three, and 55 for ten. When
-the last slice holds the remaining low-order bits, that set is exact. Dropping
-the remainder terms leaves an approximation whose error shrinks geometrically
-with each added slice
-(arXiv: `2504.08009 <https://arxiv.org/abs/2504.08009>`_, Section 2.2).
-
-.. note::
-
-   For float8 and float16 slices, the split first scales each row of
-   :math:`A` and column of :math:`B` by a power of two so the largest magnitude
-   lands near the top of the format's range. float8 (E4M3) has little dynamic
-   range below 1.0, so unscaled small values would lose low slices to
-   underflow. Power-of-two scaling is exactly reversible, so the reconstruction
-   step divides it out with no rounding. The float32-output matrix instruction
-   accumulates the slice products in float32, so the summation doesn't discard
-   the precision recovered by slicing.
-
-Ozaki II
-^^^^^^^^
-
-Ozaki II applies diagonal power-of-two scaling to each operand and rounds the
-result to integer matrices :math:`\tilde{A}` and :math:`\tilde{B}`. It then
-works modulo a set of pairwise coprime moduli :math:`m_1, \dots, m_r` whose
-product is :math:`M = \prod_{i=1}^{r} m_i`. With moduli below 128, every residue
-fits in an int8. Reducing the scaled operands modulo each :math:`m_i` gives one
-int8 GEMM per modulus, accumulated exactly in int32:
-
-.. math::
-
-   C_i \equiv \tilde{A}_i \tilde{B}_i \pmod{m_i}, \qquad
-   \tilde{A}_i \equiv \tilde{A} \pmod{m_i}, \qquad
-   \tilde{B}_i \equiv \tilde{B} \pmod{m_i}
-
-The Chinese Remainder Theorem (CRT) then reassembles the exact integer product
-from the residues:
-
-.. math::
-
-   C \equiv \sum_{i=1}^{r} C_i M_i N_i \pmod{M}, \qquad
-   M_i = \frac{M}{m_i}, \qquad N_i \equiv M_i^{-1} \pmod{m_i}
-
-Because the scaling is by powers of two, undoing it to return :math:`C` to
-floating point is exact. Each modulus adds exactly one inner GEMM, so the cost
-grows linearly with the precision recovered. Ozaki, Uchino, and Imamura proposed
-this formulation (arXiv: `2504.08009 <https://arxiv.org/abs/2504.08009>`_).
-
-hipBLASLt implements Ozaki II. It doesn't use a fixed moduli count: it selects
-the number of moduli for each input, as described in
-:ref:`precision_support_emulation_precision`.
-
-.. _precision_support_emulation_substrate:
-
-Choosing a substrate
---------------------
-
-The substrate must compute each inner product without rounding, so what matters
-is not the input format's mantissa width alone but how much accumulator room is
-left above the product. That headroom bounds how long a dot product can run
-before the accumulation itself introduces error.
-
-.. list-table::
-    :header-rows: 1
-    :widths: 20,20,20,20,20
-
-    *
-      - Input type
-      - Accumulator
-      - Product bits
-      - Accumulator bits
-      - Headroom
-
-    *
-      - int8
-      - int32
-      - 14
-      - 31
-      - 17 bits
-
-    *
-      - float8 (E4M3)
-      - float32
-      - 8
-      - 24
-      - 16 bits
-
-    *
-      - bfloat16
-      - float32
-      - 16
-      - 24
-      - 8 bits
-
-    *
-      - float16
-      - float32
-      - 22
-      - 24
-      - 2 bits
-
-float16 and bfloat16 carry the most mantissa bits into the product, but leave
-too little headroom to accumulate a long dot product exactly, so they would
-require splitting the contraction along ``K``. int8 gives both the widest
-headroom and exact integer arithmetic, which is what Ozaki II's modular
-reduction needs. This is why hipBLASLt uses it.
-
-A float8 substrate is viable and reaches the same accuracy, but float8 (E4M3)
-represents only a narrow range of integers exactly, so a modular scheme needs
-additional decomposition and substantially more passes than the int8 equivalent.
-It becomes attractive on architectures whose float8 throughput is far above
-their int8 throughput.
-
-.. _precision_support_emulation_precision:
-
-Precision and cost
-------------------
-
-The number of moduli sets the precision recovered, and each modulus adds one
-int8 GEMM pass. Rather than requiring you to choose that count, hipBLASLt uses
-Automatic Dynamic Precision (ADP): it selects the minimum number of moduli
-needed to reach a target precision for the given input, based on the dynamic
-range of that input.
-
-You express the target as a number of mantissa bits. Lower targets need fewer
-moduli and run faster. The defaults request full precision for the type.
-
-.. list-table::
-    :header-rows: 1
-    :widths: 40,30,30
-
-    *
-      - Target
-      - Mantissa bits
-      - Approximate relative accuracy
-
-    *
-      - float64, full precision (default)
-      - 52
-      - 2.22e-16
-
-    *
-      - float32, full precision (default)
-      - 23
-      - 1.19e-7
-
-The configurable range is 1 to 52 mantissa bits for float64 and 1 to 23 for
-float32. As an example of trading accuracy for speed, a target of 26
-mantissa bits yields a relative accuracy of roughly 1e-8.
-
-ADP can't always reach the requested target. If the dynamic range of the input
-is too wide for any supported moduli count to satisfy the target, hipBLASLt
-falls back to the native GEMM path rather than returning a less accurate result.
-
-At the default full-precision target, emulated results are about as accurate as
-a native DGEMM or single-precision general matrix multiply (SGEMM), and
-sometimes more accurate. The emulated path doesn't promise IEEE 754 compliance,
-however, so rounding behavior can differ from the native implementation.
-
-Limitations
------------
-
-The following limitations apply:
-
-* Only non-batched GEMMs (``batch_count = 1``) are supported.
-* Only the default epilogue (``HIPBLASLT_EPILOGUE_DEFAULT``) is supported.
-* The emulated path doesn't promise IEEE 754 compliance.
-* Inf and NaN input values are not supported. By default, hipBLASLt detects them
-  before running and falls back to the native path.
-* Emulation requires a workspace buffer, which you must allocate and pass to
+* hipBLASLt emulates only non-batched GEMMs (``batch_count = 1``) with the
+  default epilogue (``HIPBLASLT_EPILOGUE_DEFAULT``) and host scalar ``alpha``
+  and ``beta``. Other GEMMs run on the native path.
+* You allocate the workspace buffer that emulation needs and pass it to
   ``hipblasLtMatmul``.
+* Emulation doesn't handle Inf and NaN inputs. By default, hipBLASLt detects
+  them before running and uses the native path instead.
+* The emulated path does not guarantee IEEE 754 compliance or bit-identical
+  results against the native path.
 
-For the API, environment variables, and workspace sizing, see
-:doc:`hipBLASLt FP32/FP64 fixed-point emulation
+For the API, environment variables, precision targets, and workspace sizing,
+see :doc:`hipBLASLt FP32/FP64 fixed-point emulation
 <hipblaslt:how-to/fp-emulation>`.
