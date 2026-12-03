@@ -16,8 +16,7 @@ rocm_core_sdk:
       version: 7.17.0
       support: {linux: {instinct: true, radeon: true, ryzen: true}, windows: {radeon: true, ryzen: true}}
     HIPIFY:
-      version: 10.1.0
-      changelog: false
+      version: 10.2.0
       support: {linux: {instinct: true, radeon: true, ryzen: true}, windows: {radeon: true, ryzen: true}}
     LLVM:
       version: 24.0.0
