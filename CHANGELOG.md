@@ -1402,6 +1402,18 @@ See the [ROCm 10.1.0 release notes](https://rocm.docs.amd.com/en/docs-10.1.0/abo
 
 * Asynchronous operations that use the fastpath backend will not retry on the fallback backend. If asynchronous operations have proper alignment, they now run on the fastpath backend. If the fastpath device lookup fails or the P2P DMA transfer is not supported between the devices, the asynchronous operation will now fail.
 
+### **HIPIFY** (10.1.0)
+
+### Added
+
+* Partial support for CUDA 13.2.0.
+* cuDNN 9.25.0 support.
+* cuTENSOR 2.7.0.0 support.
+* cuFile 1.18.1 support.
+* Initial `cuSparseLt` support.
+* LLVM 22.1.8 support.
+* [Windows] Visual Studio 2026 support.
+
 ### **hipSOLVER** (3.7.0)
 
 #### Added
@@ -2688,6 +2700,15 @@ for a complete overview of this release.
 #### Added
 
 - Support for the gfx1250 architecture.
+
+### **HIPIFY** (7.14.0)
+
+### Added
+
+* cuDNN 9.20.0 support
+* cuTENSOR 2.6.0.0 support
+* cuFile 1.17.0 support
+* LLVM 22.1.3 support
 
 ### **hipRAND** (3.4.0)
 
