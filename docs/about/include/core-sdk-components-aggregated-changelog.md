@@ -2,7 +2,7 @@
 
 ##### Added
 
-* **Added unified `amdsmi_get_link_topology()` API on bare metal.**  
+* **Added unified `amdsmi_get_link_topology()` API on bare metal.**
   * Returns link weight, status, type, hop count, and framebuffer-sharing data.
   * Matches the existing host interface; includes Python and Rust bindings.
   * Exports `AmdSmiLinkStatus` in Python and `AmdsmiLinkStatusT` in Rust for status interpretation.
@@ -23,18 +23,18 @@
   * `amd-smi set --ampp-configure @<path>` restores every writable profile with staged fields from an `amd-smi static --ampp --json`-shaped file in one call.
   * This is unrelated to the legacy `amdsmi_*_gpu_power_profile*` preset-mask API, which is unchanged.
 
-* **Added `AMDSMI_VRAM_TYPE_HBM4` to `amdsmi_vram_type_t`.**  
+* **Added `AMDSMI_VRAM_TYPE_HBM4` to `amdsmi_vram_type_t`.**
   * Identifies HBM Generation 4 VRAM, reported by `amdsmi_get_gpu_vram_info()`.
   * Also added the pre-existing `HBM3E` value to the Python `AmdSmiVramType` enum, which had been missing it.
 
-* **Added NPM (Node Power Management) power limit setting.**  
+* **Added NPM (Node Power Management) power limit setting.**
   * New `amd-smi set --node-power-limit`/`-n` to set the node-level power limit in watts (node-wide, not per-GPU).
   * New API: `amdsmi_set_npm_limit()`.
   * New `current_node_power` field in `amdsmi_npm_info_t` (returned by `amdsmi_get_npm_info()`) reports the current (instantaneous) node power in watts, queried once per node rather than once per GPU. `amd-smi node -p` now displays it when available.
   * New `max_node_power_limit` field in `amdsmi_npm_info_t` (returned by `amdsmi_get_npm_info()`), the platform max bound for `amdsmi_set_npm_limit()` requests.
   * `amdsmi_set_npm_limit()` rejects the request with `AMDSMI_STATUS_INVAL` when NPM is disabled on the node (`amdsmi_npm_info_t::status == AMDSMI_NPM_STATUS_DISABLED`), instead of writing a limit that would have no defined effect. `amd-smi set --node-power-limit` performs the same check up front to fail fast with a friendlier message.
 
-* **Added NPM (Node Power Management) balancing mode get/set.**  
+* **Added NPM (Node Power Management) balancing mode get/set.**
   * New `amdsmi_npm_balancing_mode_t` enum: `AMDSMI_NPM_BALANCING_MODE_POWER_BALANCING` (PB, the default) or `AMDSMI_NPM_BALANCING_MODE_FREQUENCY_BALANCING` (FB).
   * New APIs: `amdsmi_get_npm_balancing_mode()` and `amdsmi_set_npm_balancing_mode()`. Getting always reflects the last-selected mode regardless of NPM enablement, returning `AMDSMI_STATUS_NOT_SUPPORTED` only when the underlying value is missing or unreadable.
   * Setting is AMD-SMI-only (not exposed through BMC Redfish/APML) and requires elevated privileges; it returns `AMDSMI_STATUS_NOT_SUPPORTED` without touching sysfs when NPM is disabled on the node.
@@ -47,11 +47,11 @@
 
 ##### Changed
 
-* **Use fwupd daemon to read and write UMA carveout information.**  
+* **Use fwupd daemon to read and write UMA carveout information.**
   * `amdsmi_get_gpu_uma_carveout_info()` / `amdsmi_set_gpu_uma_carveout()` (and therefore `amd-smi static/set --mem-carveout`) now read and write the carveout through the fwupd BIOS-settings interface on integrated GPUs and fall back to the amdgpu `.../device/uma/carveout` sysfs node when the fwupd daemon is absent.
   * Implemented in the AMD SMI library over the fwupd daemon's D-Bus BIOS-settings interface; the fwupd path is used only for the integrated (APU) GPU, and PolicyKit brokers authorization instead of requiring explicit root. Reading needs fwupd >= 1.8.4; writing needs fwupd >= 2.1.1 (Ubuntu 26.04+).
 
-* **Reworked `amd-smi` CLI process exit codes.**  
+* **Reworked `amd-smi` CLI process exit codes.**
   * How exit codes are chosen:
     * Library failures exit with the underlying `AMDSMI_STATUS_*` value (0-56).
     * CLI-only errors use dedicated codes in the reserved 193-253 band.
@@ -85,12 +85,12 @@
 
   * The `Was`/`Now` values are process exit codes (`$?`). Previously the printed `code` field showed the *negative* of these (e.g., `-7`) while the process exited with the absolute value (`7`); the rework makes the printed `code` and `$?` agree (both `200`).
 
-* **`amd-smi set --power-cap` now applies per GPU instead of aborting on the first out-of-range device.**  
+* **`amd-smi set --power-cap` now applies per GPU instead of aborting on the first out-of-range device.**
   * Each GPU is validated against its own reported range.
   * An out-of-range value on one GPU is reported for that GPU, while in-range GPUs still apply.
   * The process exit code reflects the per-device failure.
 
-* **Clearer, more consistent `amd-smi` error messages.**  
+* **Clearer, more consistent `amd-smi` error messages.**
   * Errors now read `[AMDSMI_STATUS_<name>] <message>`, so the underlying status is obvious at a glance. The internal class name is no longer prepended, and `--json`/`--csv` errors are now valid JSON/CSV.
     * Before: `amdsmi_cli_exceptions.AmdSmiLibraryErrorException: AMDSMI has returned error '-1002' - 'Command not supported' Error code: -1002`
     * After (human): `[AMDSMI_STATUS_NOT_SUPPORTED] Command not supported Error code: 2 [AMDSMI_STATUS_NOT_SUPPORTED]`
@@ -98,7 +98,7 @@
   * `--json` and `--csv` errors gain an `error_type` field (e.g., `INVALID_PARAMETER_VALUE` or an `AMDSMI_STATUS_*` name) alongside the numeric `code`. `--csv` gains a third column (`error,code,error_type`); a reader that unpacks exactly two fields per row will need updating.
   * `amd-smi ras` reports a readable error when a CPER file can't be read or decoded, instead of printing a Python traceback.
 
-* **`amd-smi ras` now exits non-zero when a CPER file fails to decode.**  
+* **`amd-smi ras` now exits non-zero when a CPER file fails to decode.**
   * Affects `--afid --folder`, `--afid --cper-file`, and `--cper`, which previously exited `0`.
   * The exit code is the underlying `AMDSMI_STATUS_*`, for example `43`. When files fail with different codes, the command exits `204`.
   * The failing file shows `[AMDSMI_STATUS_<name>] <message>` in place of its AFIDs.
@@ -106,19 +106,19 @@
   * `--json` and `--csv` gain `status`, `message`, and `code` fields. Existing fields are unchanged.
   * `--afid --csv` now emits CSV instead of the human-readable table.
 
-* **`amd-smi set --compute-partition` / `-C` now attempts each GPU individually.**  
+* **`amd-smi set --compute-partition` / `-C` now attempts each GPU individually.**
   * An unsupported GPU reports `NOT_SUPPORTED` on its own, instead of the whole command aborting up front.
   * Input is validated against the static partition type names when profiles cannot be enumerated.
   * A numeric profile INDEX (e.g., `-C 0`) is also accepted, matched against an estimated `SPX, DPX, TPX, QPX, CPX` ordering.
   * The `-C` help now lists `SPX, DPX, TPX, QPX, CPX` and `0-4` instead of `N/A`.
 
-* **`amdsmi_get_npm_info()` and `amdsmi_set_npm_limit()` now reject `amdsmi_node_handle` values not vended by `amdsmi_get_node_handle()`.**  
+* **`amdsmi_get_npm_info()` and `amdsmi_set_npm_limit()` now reject `amdsmi_node_handle` values not vended by `amdsmi_get_node_handle()`.**
   * Previously any non-null handle was dereferenced directly; an unregistered/garbage handle now returns `AMDSMI_STATUS_INVAL` instead.
 
-* **NPM sysfs numeric reads (e.g., `cur_node_power_limit`, `max_node_power_limit`) now reject negative or malformed content.**  
+* **NPM sysfs numeric reads (e.g., `cur_node_power_limit`, `max_node_power_limit`) now reject negative or malformed content.**
   * Previously a leading `-` (e.g., `"-1"`) parsed successfully as `UINT64_MAX`; such content now fails with `RSMI_STATUS_UNEXPECTED_DATA`.
 
-* **`amd-smi metric` no longer prints fields the GPU's `gpu_metrics` table version cannot carry** (human-readable output only).  
+* **`amd-smi metric` no longer prints fields the GPU's `gpu_metrics` table version cannot carry** (human-readable output only).
   * These fields previously printed as `N/A` and are now omitted from human-readable output. On a metrics v1.3 GPU this removes 88 of the 110 `N/A` values in `amd-smi metric -g 0` (80%), taking the command from 140 lines to 95.
   * **Fields that stop appearing on current accelerators.** On the metrics v1.6 and later tables, which cover MI300X, MI325X and MI355X, the `POWER` section loses `THROTTLE_STATUS` and the `USAGE` section loses `MM_ACTIVITY`, `VCN_ACTIVITY` and `JPEG_ACTIVITY`. Naming the section does not bring them back, so `amd-smi metric --power` no longer prints `THROTTLE_STATUS` and `amd-smi metric --usage` no longer prints the three activity rows. On a metrics v1.3 GPU plain `amd-smi metric` instead drops the whole `THROTTLE` section, and `THROTTLE_STATUS` is still printed. **`--show-unsupported` restores all of them**, and `--json` and `--csv` never stopped emitting them.
   * **`--json` and `--csv` are unaffected and still emit every field, `N/A` ones included.** They are the machine-readable contract, so their key sets and column sets stay complete and stable: any key or column a script indexed before still resolves. Anything parsing the human-readable output does see fewer fields, and `--show-unsupported` gives it back the previous output.
@@ -127,79 +127,79 @@
   * A section named on the command line is never emptied. Plain `amd-smi metric` drops a section the version can populate nothing of, which on a metrics v1.3 GPU removes the whole `throttle` section; `amd-smi metric --throttle` prints all 31 rows instead. A named section that is only partly suppressed is still filtered. `--partition` scopes the data rather than naming a section, so `amd-smi metric --partition` protects nothing and filters like plain `amd-smi metric`.
   * A field the version does carry but the ASIC or driver leaves unpopulated still prints `N/A`, a field reporting a real value is never removed, and an unrecognized metrics version or an unreadable header suppresses nothing.
 
-* **`amd-smi static` shows NUMA information on Linux guests.**  
+* **`amd-smi static` shows NUMA information on Linux guests.**
   * `--numa` was previously limited to Linux bare metal and passthrough guests.
   * Default `amd-smi static` output on guests now includes NUMA, in human-readable, JSON, and CSV output.
 
 ##### Removed
 
-* **Removed the internal `amd-smi` CLI exception classes `AmdSmiParameterNotSupportedException` and `AmdSmiUnknownErrorException`.**  
+* **Removed the internal `amd-smi` CLI exception classes `AmdSmiParameterNotSupportedException` and `AmdSmiUnknownErrorException`.**
   These were CLI-internal (not part of the public `amdsmi` Python library). Their exit-code behavior is superseded by the reworked CLI process exit codes described above.
 
 ##### Resolved issues
 
-* **Fixed `amd-smi` printing a Python traceback when an unknown NIC or switch is selected.**  
+* **Fixed `amd-smi` printing a Python traceback when an unknown NIC or switch is selected.**
   * `amd-smi static --nic 999` and `--switch 999` failed while building the "device not found" error, so the command exited `1` with a traceback and no readable message. `--json` and `--csv` produced no parseable output.
   * Both now report `Can not find a device: NIC '999'` (or `SWITCH`) and exit `196`, matching `--gpu`, `--cpu`, and `--core`.
 
-* **Fixed `amd-smi set`/`reset` on a GPU silently exiting `0` after a per-device failure.**  
+* **Fixed `amd-smi set`/`reset` on a GPU silently exiting `0` after a per-device failure.**
   * A device error during GPU `set`/`reset` is now recorded, so the process exits with a non-zero code instead of reporting success.
   * Example: `set --memory-partition` on a GPU that does not support it.
 
-* **Fixed the topology APIs reporting uninitialized NUMA data when a GPU has no CPU `io_link`.**  
+* **Fixed the topology APIs reporting uninitialized NUMA data when a GPU has no CPU `io_link`.**
   * The KFD node left its NUMA node number, weight and type uninitialized, so `amdsmi_topo_get_numa_node_number()`, `amdsmi_topo_get_link_weight()` and `amdsmi_topo_get_link_type()` could return an unrelated value alongside `AMDSMI_STATUS_SUCCESS`. They now return `AMDSMI_STATUS_NOT_SUPPORTED` for that case.
   * A debug build previously aborted on an assertion in the same path instead of reporting a status.
 
-* **Fixed `amdsmi_get_gpu_fabric_info()` failing when only some UALink sysfs files carry data.**  
+* **Fixed `amdsmi_get_gpu_fabric_info()` failing when only some UALink sysfs files carry data.**
   * The call required every file in scope to have usable content and otherwise returned `AMDSMI_STATUS_UNEXPECTED_DATA`, so a legitimately empty `vpod_active_accels` or `local_accels` suppressed the rest of the fabric data and left `amd-smi fabric` with nothing to print.
   * It now returns `AMDSMI_STATUS_SUCCESS` when at least one file has usable content, and `AMDSMI_STATUS_NO_DATA` only when none do.
 
-* **Restored `amd-smi` bash autocompletion.**  
+* **Restored `amd-smi` bash autocompletion.**
   * Pressing Tab completes `amd-smi` subcommands and their options again, whether completion is registered explicitly or through the global `argcomplete` hook.
 
-* **Fixed runtime fatal CPERs reporting no AFIDs.**  
+* **Fixed runtime fatal CPERs reporting no AFIDs.**
   * `amd-smi ras --cper` showed an empty `list afids` column for fatal records, `amd-smi ras --afid --cper-file` printed `-`, and `amdsmi_get_afids_from_cper()` returned no AFIDs. amdgpu writes fatal crashdump sections 32 bytes shorter than `sizeof(cper_sec_crashdump)`, and the section bounds check required the full struct, so every such section was skipped. The check now requires only the dump member the record type uses.
 
-* **Fixed APU core and skin temperatures showing `0.0 °C` when the sensor is not measured.**  
+* **Fixed APU core and skin temperatures showing `0.0 °C` when the sensor is not measured.**
   * On APUs such as Ryzen AI Max (Strix Halo), `amd-smi metric` and the library now report these readings as not available instead of a false 0 °C.
 
-* **Fixed xGMI read and write data counters reading as unavailable on gfx1250.**  
+* **Fixed xGMI read and write data counters reading as unavailable on gfx1250.**
   * On gfx1250 the GPU connects to the CPU over xGMI, and the driver reports that link's traffic as a single counter. It was dropped instead of being stored as the first link, so `xgmi_read_data_acc` and `xgmi_write_data_acc` from `amdsmi_get_gpu_metrics_info()`, and the link `read`/`write` from `amdsmi_get_link_metrics()`, read `UINT64_MAX` (`N/A`).
 
-* **Fixed `amdsmi_get_processor_count_from_handles()` crashing on NULL output pointers.**  
+* **Fixed `amdsmi_get_processor_count_from_handles()` crashing on NULL output pointers.**
   * It wrote through a NULL `nr_cpusockets`, `nr_cpucores` or `nr_gpus` and crashed. It now returns `AMDSMI_STATUS_INVAL`.
 
-* **Fixed `amdsmi_get_gpu_cper_entries()` failing the page after a large CPER record.**  
+* **Fixed `amdsmi_get_gpu_cper_entries()` failing the page after a large CPER record.**
   * A record an earlier call had already returned still had to fit the caller's buffers on the next call, so that call failed with `AMDSMI_STATUS_OUT_OF_RESOURCES`. Records already returned are now skipped before the space check.
 
-* **Fixed `amd-smi static --clock` printing a Python traceback for an unknown clock name.**  
+* **Fixed `amd-smi static --clock` printing a Python traceback for an unknown clock name.**
   * It now reports the invalid parameter and exits `195` (`INVALID_PARAMETER`).
 
-* **Fixed `amd-smi static --numa --csv` dropping socket affinity.**  
+* **Fixed `amd-smi static --numa --csv` dropping socket affinity.**
   * When NUMA-node CPU affinity was unavailable, as on guests, the CSV row printed `N/A` for the socket columns that human-readable and JSON output showed. It also no longer fails when only the socket affinity is unavailable.
 
-* **Fixed crashes when several threads start or stop AMD SMI at the same time.**  
+* **Fixed crashes when several threads start or stop AMD SMI at the same time.**
   * Programs that initialize and shut down the library from more than one thread could crash, find no GPUs, or leave the library initialized after every thread had shut it down.
 
-* **Fixed a one-byte overrun when reading the memory partition into a small buffer.**  
+* **Fixed a one-byte overrun when reading the memory partition into a small buffer.**
   * A buffer too small for the partition name had the byte after its end overwritten. The name is now truncated inside the buffer, and the call still reports that the buffer is too small.
 
-* **`amd-smi set --memory-partition` no longer advises a driver reload when the partition is already current.**  
+* **`amd-smi set --memory-partition` no longer advises a driver reload when the partition is already current.**
   * Requesting the current partition does not cancel a different partition set earlier, so a reload would apply that one. `amd-smi` now reports that nothing changed and notes that an earlier request still applies at the next reload.
 
-* **Fixed `amdsmi_get_gpu_driver_info()` reporting `0` as the driver date.**  
+* **Fixed `amdsmi_get_gpu_driver_info()` reporting `0` as the driver date.**
   * Kernels that no longer use the DRM driver date report it as `0`. `driver_date` is now empty in the C API and `N/A` in Python.
 
-* **Fixed `amd-smi node --tray` printing an empty section on hardware without UALoE.**  
+* **Fixed `amd-smi node --tray` printing an empty section on hardware without UALoE.**
   * The tray output was guarded on the retrieved dictionary being non-empty, so the `N/A` defaults next to it could never be reached. `NODE:` was emitted with no body, and `--json` returned `[{"node": {}}]`. All three output formats now report `MAX_ACC_PER_TRAY` and `TRAY_TYPE` as `N/A`.
 
-* **Fixed `amdsmi_get_afids_from_cper()` raising `TypeError` when passed a list of CPER records.**  
+* **Fixed `amdsmi_get_afids_from_cper()` raising `TypeError` when passed a list of CPER records.**
   * The list branch called `isinstance()` with a subscripted generic, which Python rejects at runtime, so the documented list-of-dicts input always failed. `bytes` input was unaffected. Input that is neither `bytes` nor a list now raises `AmdSmiParameterException`.
 
-* **Fixed a segmentation fault in the DRM example when run without root.**  
+* **Fixed a segmentation fault in the DRM example when run without root.**
   * `amdsmi_get_gpu_accelerator_partition_profile_config()` returns `AMDSMI_STATUS_NO_PERM` without filling its output, and the example read `num_profiles` from that uninitialized structure, so the profile loop ran past the end of the `profiles` array on every GPU. The loop now runs only when the query succeeds.
 
-* **Fixed `amd-smi` using the `amdsmi` Python library of another ROCm install.**  
+* **Fixed `amd-smi` using the `amdsmi` Python library of another ROCm install.**
   * When `ROCM_PATH` or `ROCM_HOME` named a different ROCm install, `amd-smi` loaded that install's library, so it either failed with an `AttributeError` or reported the other install's library and ROCm versions. `ROCM_PATH` and `ROCM_HOME` no longer redirect which `amdsmi` Python package `amd-smi` loads.
 
 * **Fixed `amdsmi_set_clk_freq()` falsely returning `AMDSMI_STATUS_INVAL` on Navi48 (gfx1201).**
@@ -382,6 +382,13 @@
 
 * The bandwidth reported by `ais-stats` and the Stats API is derived from the sum of the per-operation latencies instead of the elapsed wall-clock time, so when several threads issue I/O concurrently, the reported bandwidth is understated by roughly the number of concurrent threads. See [issue #11919](https://github.com/ROCm/rocm-systems/issues/11919).
 * Asynchronous fastpath I/O, added in hipFile 0.5.0 for ROCm 10.1.0, performs poorly. The ROCm runtime serializes all stream host functions onto a single thread, so asynchronous fastpath operations cannot run concurrently.
+
+### **HIPIFY** (10.2.0)
+
+#### Added
+
+* cuSparseLt 0.4.0 support.
+* `Cooperative_groups` reduce and scan support.
 
 #### hipSOLVER (3.8.0)
 

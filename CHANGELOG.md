@@ -393,6 +393,13 @@ See the [ROCm 10.2.0 release notes](https://rocm.docs.amd.com/en/docs-10.2.0/abo
 * The bandwidth reported by `ais-stats` and the Stats API is derived from the sum of the per-operation latencies instead of the elapsed wall-clock time, so when several threads issue I/O concurrently, the reported bandwidth is understated by roughly the number of concurrent threads. See [issue #11919](https://github.com/ROCm/rocm-systems/issues/11919).
 * Asynchronous fastpath I/O, added in hipFile 0.5.0 for ROCm 10.1.0, performs poorly. The ROCm runtime serializes all stream host functions onto a single thread, so asynchronous fastpath operations cannot run concurrently.
 
+### **HIPIFY** (10.2.0)
+
+#### Added
+
+* cuSparseLt 0.4.0 support.
+* `Cooperative_groups` reduce and scan support.
+
 ### **hipSOLVER** (3.8.0)
 
 #### Added
@@ -1394,6 +1401,18 @@ See the [ROCm 10.1.0 release notes](https://rocm.docs.amd.com/en/docs-10.1.0/abo
 #### Known issues
 
 * Asynchronous operations that use the fastpath backend will not retry on the fallback backend. If asynchronous operations have proper alignment, they now run on the fastpath backend. If the fastpath device lookup fails or the P2P DMA transfer is not supported between the devices, the asynchronous operation will now fail.
+
+### **HIPIFY** (10.1.0)
+
+### Added
+
+* Partial support for CUDA 13.2.0.
+* cuDNN 9.25.0 support.
+* cuTENSOR 2.7.0.0 support.
+* cuFile 1.18.1 support.
+* Initial `cuSparseLt` support.
+* LLVM 22.1.8 support.
+* [Windows] Visual Studio 2026 support.
 
 ### **hipSOLVER** (3.7.0)
 
@@ -2681,6 +2700,15 @@ for a complete overview of this release.
 #### Added
 
 - Support for the gfx1250 architecture.
+
+### **HIPIFY** (7.14.0)
+
+### Added
+
+* cuDNN 9.20.0 support
+* cuTENSOR 2.6.0.0 support
+* cuFile 1.17.0 support
+* LLVM 22.1.3 support
 
 ### **hipRAND** (3.4.0)
 
