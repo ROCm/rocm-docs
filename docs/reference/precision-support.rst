@@ -1313,14 +1313,17 @@ needed at full precision. The ratio to native throughput is in parentheses.
       - 7.4 (0.25x)
 
 These ceilings use published theoretical peaks with dense int8 matrix rates.
-For Radeon GPUs, the float64 peak is the float32 peak (which counts dual-issue)
-divided by 32. The Radeon 8060S values are computed from 40 compute units at
-2.9 GHz. The ceilings exclude bandwidth-bound scaling and reconstruction
-overhead, so only large, compute-bound GEMMs approach them. Where the ratio is
-near or below 1.0x (MI300X for float64, or Radeon GPUs for float32), native
-execution is typically faster. By default, hipBLASLt uses a performance-gated
-strategy (``performant``) that emulates only when its performance model
-predicts that emulation is faster than the native path.
+AMD publishes a 1.41 TFLOP/s float64 peak for the Radeon PRO W7800. For the
+RX 9070 XT and Radeon 8060S, the float64 peak is the float32 peak (which
+counts dual-issue) divided by 32, and the Radeon 8060S values are computed
+from 40 compute units at 2.9 GHz. The ceilings exclude bandwidth-bound scaling
+and reconstruction overhead, so only large, compute-bound GEMMs approach them.
+Where the ratio is near or below 1.0x (MI300X for float64, or Radeon GPUs for
+float32), native execution is typically faster, and hipBLASLt does not enable
+emulation on MI300X. By default, hipBLASLt uses a performance-gated strategy
+(``performant``) that uses a per-device performance model on measured GPUs,
+and a fixed arithmetic-intensity threshold for float64 (with native float32)
+on other supported Radeon GPUs.
 
 The Ozaki scheme
 ----------------
@@ -1345,8 +1348,8 @@ reassembles the product. It comes in two forms:
   Remainder Theorem (CRT) before undoing the scaling
   (arXiv: `2504.08009 <https://arxiv.org/abs/2504.08009>`_). Cost grows
   linearly with precision (one int8 GEMM per modulus), taking 14 to 15 moduli
-  for native double-precision GEMM (DGEMM) accuracy and roughly half as many
-  for float32.
+  for native double-precision GEMM (DGEMM) accuracy in the paper and roughly
+  half as many for float32 in practice.
 
 hipBLASLt implements Ozaki II on int8 because int8-to-int32 accumulation gives
 exact integer arithmetic with 17 bits of accumulator headroom above the 14-bit
@@ -1367,8 +1370,10 @@ apply:
 * hipBLASLt emulates only non-batched GEMMs (``batch_count = 1``) with the
   default epilogue (``HIPBLASLT_EPILOGUE_DEFAULT``) and host scalar ``alpha``
   and ``beta``. Other GEMMs run on the native path.
-* You allocate the workspace buffer that emulation needs and pass it to
-  ``hipblasLtMatmul``.
+* You allocate the workspace buffer that emulation needs (larger than its
+  128 MiB reserve) and pass it to ``hipblasLtMatmul``, even when enabling
+  emulation through an environment variable. Without a sufficient workspace,
+  the call runs on the native path.
 * Emulation doesn't handle Inf and NaN inputs. By default, hipBLASLt detects
   them before running and uses the native path instead.
 * The emulated path does not guarantee IEEE 754 compliance or bit-identical
