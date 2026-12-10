@@ -489,7 +489,13 @@ See [GitHub issue #10100](https://github.com/ROCm/TheRock/issues/10100).
 
 ### GPU Mode2 reset might time out on AMD Instinct MI300A GPUs
 
-When a workload triggers a hardware hang or RAS error on AMD Instinct MI300A GPUs (gfx942), the amdgpu Mode2 reset used to recover the GPU might time out with `failed to send mode2 reset, error code -62`. After the timeout, the SMU stops responding, and subsequent GPU management calls fail with `amdsmi_init() timed out after 60s. The GPU driver may be unresponsive.` See [GitHub issue #10101](https://github.com/ROCm/TheRock/issues/10101).
+When a workload triggers a hardware hang or RAS error on AMD Instinct MI300A GPUs (gfx942), the amdgpu Mode2 reset used to recover the GPU might time out with `failed to send mode2 reset, error code -62`. After the timeout, the SMU stops responding, and subsequent GPU management calls fail with `amdsmi_init() timed out after 60s. The GPU driver may be unresponsive.`
+
+```{note}
+Fixed in AMDGPU Driver 31.70.1 (the recommended driver for ROCm 10.2.0); affects only 31.70.0.
+```
+
+See [GitHub issue #10101](https://github.com/ROCm/TheRock/issues/10101).
 
 ### AMD Instinct MI300A systems might reboot spontaneously on RHEL 10.3
 
@@ -522,7 +528,13 @@ If any modules remain listed, unload each with `sudo modprobe -r <module_name>`,
 
 ### AGFHC rocTwitch and Sprites subtests might fail on AMD Instinct GPUs
 
-The AGFHC Sprites subtest might fail with `TEST_GFX_SPRITES_FAIL`, reporting `NO_FREE_RESOURCE (0x5)` from the embers allocator and terminating `firexs2` with return code 255. This failure occurs only when the rocTwitch and Sprites subtests run together; running either subtest independently completes successfully. See [GitHub issue #10105](https://github.com/ROCm/TheRock/issues/10105).
+The AGFHC Sprites subtest might fail with `TEST_GFX_SPRITES_FAIL`, reporting `NO_FREE_RESOURCE (0x5)` from the embers allocator and terminating `firexs2` with return code 255. This failure occurs only when the rocTwitch and Sprites subtests run together; running either subtest independently completes successfully.
+
+```{note}
+Fixed in AMDGPU Driver 31.70.1 (the recommended driver for ROCm 10.2.0); affects only 31.70.0.
+```
+
+See [GitHub issue #10105](https://github.com/ROCm/TheRock/issues/10105).
 
 ### RCCL communicator initialization fails when each rank is bound to a single GPU
 
