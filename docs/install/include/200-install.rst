@@ -44,7 +44,7 @@ Installation
 
    .. code-block:: bash
 
-      wget https://stable.repo.amd.com/rocm/core/linux-installers/rocm-installer-10.2.0-5.run
+      wget https://stable.repo.amd.com/rocm/core/linux-installers/rocm-installer-10.2.0-6.run
 
 .. selected:: i=amdgpu-install
 
@@ -61,24 +61,24 @@ Installation
             .. code-block:: bash
 
                sudo apt update
-               wget https://repo.radeon.com/amdgpu-install/31.70/ubuntu/resolute/amdgpu-install_31.70.317000-1_all.deb
-               sudo apt install ./amdgpu-install_31.70.317000-1_all.deb
+               wget https://repo.radeon.com/amdgpu-install/31.70.1/ubuntu/resolute/amdgpu-install_31.70.1.317001-1_all.deb
+               sudo apt install ./amdgpu-install_31.70.1.317001-1_all.deb
 
          .. selected:: ubuntu-ver=24.04.5
 
             .. code-block:: bash
 
                sudo apt update
-               wget https://repo.radeon.com/amdgpu-install/31.70/ubuntu/noble/amdgpu-install_31.70.317000-1_all.deb
-               sudo apt install ./amdgpu-install_31.70.317000-1_all.deb
+               wget https://repo.radeon.com/amdgpu-install/31.70.1/ubuntu/noble/amdgpu-install_31.70.1.317001-1_all.deb
+               sudo apt install ./amdgpu-install_31.70.1.317001-1_all.deb
 
          .. selected:: ubuntu-ver=22.04.5
 
             .. code-block:: bash
 
                sudo apt update
-               wget https://repo.radeon.com/amdgpu-install/31.70/ubuntu/jammy/amdgpu-install_31.70.317000-1_all.deb
-               sudo apt install ./amdgpu-install_31.70.317000-1_all.deb
+               wget https://repo.radeon.com/amdgpu-install/31.70.1/ubuntu/jammy/amdgpu-install_31.70.1.317001-1_all.deb
+               sudo apt install ./amdgpu-install_31.70.1.317001-1_all.deb
 
       .. selected:: os=rhel
 
@@ -86,57 +86,57 @@ Installation
 
             .. code-block:: bash
 
-               wget https://repo.radeon.com/amdgpu-install/31.70/rhel/10.3/amdgpu-install-31.70.317000-1.el10.noarch.rpm
-               sudo dnf install ./amdgpu-install-31.70.317000-1.el10.noarch.rpm
+               wget https://repo.radeon.com/amdgpu-install/31.70.1/rhel/10.3/amdgpu-install-31.70.1.317001-1.el10.noarch.rpm
+               sudo dnf install ./amdgpu-install-31.70.1.317001-1.el10.noarch.rpm
 
          .. selected:: rhel-ver=10.2
 
             .. code-block:: bash
 
-               wget https://repo.radeon.com/amdgpu-install/31.70/rhel/10.2/amdgpu-install-31.70.317000-1.el10.noarch.rpm
-               sudo dnf install ./amdgpu-install-31.70.317000-1.el10.noarch.rpm
+               wget https://repo.radeon.com/amdgpu-install/31.70.1/rhel/10.2/amdgpu-install-31.70.1.317001-1.el10.noarch.rpm
+               sudo dnf install ./amdgpu-install-31.70.1.317001-1.el10.noarch.rpm
 
          .. selected:: rhel-ver=10.0
 
             .. code-block:: bash
 
-               wget https://repo.radeon.com/amdgpu-install/31.70/rhel/10.0/amdgpu-install-31.70.317000-1.el10.noarch.rpm
-               sudo dnf install ./amdgpu-install-31.70.317000-1.el10.noarch.rpm
+               wget https://repo.radeon.com/amdgpu-install/31.70.1/rhel/10.0/amdgpu-install-31.70.1.317001-1.el10.noarch.rpm
+               sudo dnf install ./amdgpu-install-31.70.1.317001-1.el10.noarch.rpm
 
          .. selected:: rhel-ver=9.9
 
             .. code-block:: bash
 
-               wget https://repo.radeon.com/amdgpu-install/31.70/rhel/9.9/amdgpu-install-31.70.317000-1.el9.noarch.rpm
-               sudo dnf install ./amdgpu-install-31.70.317000-1.el9.noarch.rpm
+               wget https://repo.radeon.com/amdgpu-install/31.70.1/rhel/9.9/amdgpu-install-31.70.1.317001-1.el9.noarch.rpm
+               sudo dnf install ./amdgpu-install-31.70.1.317001-1.el9.noarch.rpm
 
          .. selected:: rhel-ver=9.8
 
             .. code-block:: bash
 
-               wget https://repo.radeon.com/amdgpu-install/31.70/rhel/9.8/amdgpu-install-31.70.317000-1.el9.noarch.rpm
-               sudo dnf install ./amdgpu-install-31.70.317000-1.el9.noarch.rpm
+               wget https://repo.radeon.com/amdgpu-install/31.70.1/rhel/9.8/amdgpu-install-31.70.1.317001-1.el9.noarch.rpm
+               sudo dnf install ./amdgpu-install-31.70.1.317001-1.el9.noarch.rpm
 
          .. selected:: rhel-ver=9.6
 
             .. code-block:: bash
 
-               wget https://repo.radeon.com/amdgpu-install/31.70/rhel/9.6/amdgpu-install-31.70.317000-1.el9.noarch.rpm
-               sudo dnf install ./amdgpu-install-31.70.317000-1.el9.noarch.rpm
+               wget https://repo.radeon.com/amdgpu-install/31.70.1/rhel/9.6/amdgpu-install-31.70.1.317001-1.el9.noarch.rpm
+               sudo dnf install ./amdgpu-install-31.70.1.317001-1.el9.noarch.rpm
 
          .. selected:: rhel-ver=9.4
 
             .. code-block:: bash
 
-               wget https://repo.radeon.com/amdgpu-install/31.70/rhel/9.4/amdgpu-install-31.70.317000-1.el9.noarch.rpm
-               sudo dnf install ./amdgpu-install-31.70.317000-1.el9.noarch.rpm
+               wget https://repo.radeon.com/amdgpu-install/31.70.1/rhel/9.4/amdgpu-install-31.70.1.317001-1.el9.noarch.rpm
+               sudo dnf install ./amdgpu-install-31.70.1.317001-1.el9.noarch.rpm
 
          .. selected:: rhel-ver=8.10
 
             .. code-block:: bash
 
-               wget https://repo.radeon.com/amdgpu-install/31.70/rhel/8.10/amdgpu-install-31.70.317000-1.el8.noarch.rpm
-               sudo dnf install ./amdgpu-install-31.70.317000-1.el8.noarch.rpm
+               wget https://repo.radeon.com/amdgpu-install/31.70.1/rhel/8.10/amdgpu-install-31.70.1.317001-1.el8.noarch.rpm
+               sudo dnf install ./amdgpu-install-31.70.1.317001-1.el8.noarch.rpm
 
 .. ==================================================== INSTALL KERNEL DRIVER ==
 
@@ -155,7 +155,7 @@ Installation
 
             For Instinct and Radeon devices, install the AMD GPU Driver (amdgpu).
             See `Ubuntu native installation
-            <https://instinct.docs.amd.com/projects/amdgpu-docs/en/docs-31.70.0/install/detailed-install/package-manager/package-manager-ubuntu.html>`__
+            <https://instinct.docs.amd.com/projects/amdgpu-docs/en/docs-31.70.1/install/detailed-install/package-manager/package-manager-ubuntu.html>`__
             in the AMD Instinct Data Center GPU Documentation.
 
             .. selected:: ubuntu-ver=26.04.1
@@ -172,35 +172,35 @@ Installation
 
             For Instinct and Radeon devices, install the AMD GPU Driver (amdgpu).
             See `Debian native installation
-            <https://instinct.docs.amd.com/projects/amdgpu-docs/en/docs-31.70.0/install/detailed-install/package-manager/package-manager-debian.html>`__
+            <https://instinct.docs.amd.com/projects/amdgpu-docs/en/docs-31.70.1/install/detailed-install/package-manager/package-manager-debian.html>`__
             in the AMD Instinct Data Center GPU Documentation.
 
          .. selected:: os=rhel
 
             For Instinct and Radeon devices, install the AMD GPU Driver (amdgpu).
             See `RHEL native installation
-            <https://instinct.docs.amd.com/projects/amdgpu-docs/en/docs-31.70.0/install/detailed-install/package-manager/package-manager-rhel.html>`__
+            <https://instinct.docs.amd.com/projects/amdgpu-docs/en/docs-31.70.1/install/detailed-install/package-manager/package-manager-rhel.html>`__
             in the AMD Instinct Data Center GPU Documentation.
 
          .. selected:: os=oracle-linux
 
             For Instinct and Radeon devices, install the AMD GPU Driver (amdgpu).
             See `Oracle Linux native installation
-            <https://instinct.docs.amd.com/projects/amdgpu-docs/en/docs-31.70.0/install/detailed-install/package-manager/package-manager-ol.html>`__
+            <https://instinct.docs.amd.com/projects/amdgpu-docs/en/docs-31.70.1/install/detailed-install/package-manager/package-manager-ol.html>`__
             in the AMD Instinct Data Center GPU Documentation.
 
          .. selected:: os=rocky-linux
 
             For Instinct and Radeon devices, install the AMD GPU Driver (amdgpu).
             See `Rocky Linux native installation
-            <https://instinct.docs.amd.com/projects/amdgpu-docs/en/docs-31.70.0/install/detailed-install/package-manager/package-manager-rl.html>`__
+            <https://instinct.docs.amd.com/projects/amdgpu-docs/en/docs-31.70.1/install/detailed-install/package-manager/package-manager-rl.html>`__
             in the AMD Instinct Data Center GPU Documentation.
 
          .. selected:: os=sles
 
             For Instinct and Radeon devices, install the AMD GPU Driver (amdgpu).
             See `SLES native installation
-            <https://instinct.docs.amd.com/projects/amdgpu-docs/en/docs-31.70.0/install/detailed-install/package-manager/package-manager-sles.html>`__
+            <https://instinct.docs.amd.com/projects/amdgpu-docs/en/docs-31.70.1/install/detailed-install/package-manager/package-manager-sles.html>`__
             in the AMD Instinct Data Center GPU Documentation.
 
       .. selected:: fam=instinct fam=radeon
@@ -214,42 +214,42 @@ Installation
 
             For instructions on installing the AMD GPU Driver (amdgpu), see `Ubuntu native
             installation
-            <https://instinct.docs.amd.com/projects/amdgpu-docs/en/docs-31.70.0/install/detailed-install/package-manager/package-manager-ubuntu.html>`__
+            <https://instinct.docs.amd.com/projects/amdgpu-docs/en/docs-31.70.1/install/detailed-install/package-manager/package-manager-ubuntu.html>`__
             in the AMD Instinct Data Center GPU Documentation.
 
          .. selected:: os=debian
 
             For instructions on installing the AMD GPU Driver (amdgpu), see `Debian native
             installation
-            <https://instinct.docs.amd.com/projects/amdgpu-docs/en/docs-31.70.0/install/detailed-install/package-manager/package-manager-debian.html>`__
+            <https://instinct.docs.amd.com/projects/amdgpu-docs/en/docs-31.70.1/install/detailed-install/package-manager/package-manager-debian.html>`__
             in the AMD Instinct Data Center GPU Documentation.
 
          .. selected:: os=rhel
 
             For instructions on installing the AMD GPU Driver (amdgpu), see `RHEL native
             installation
-            <https://instinct.docs.amd.com/projects/amdgpu-docs/en/docs-31.70.0/install/detailed-install/package-manager/package-manager-rhel.html>`__
+            <https://instinct.docs.amd.com/projects/amdgpu-docs/en/docs-31.70.1/install/detailed-install/package-manager/package-manager-rhel.html>`__
             in the AMD Instinct Data Center GPU Documentation.
 
          .. selected:: os=oracle-linux
 
             For instructions on installing the AMD GPU Driver (amdgpu), see `Oracle Linux native
             installation
-            <https://instinct.docs.amd.com/projects/amdgpu-docs/en/docs-31.70.0/install/detailed-install/package-manager/package-manager-ol.html>`__
+            <https://instinct.docs.amd.com/projects/amdgpu-docs/en/docs-31.70.1/install/detailed-install/package-manager/package-manager-ol.html>`__
             in the AMD Instinct Data Center GPU Documentation.
 
          .. selected:: os=rocky-linux
 
             For instructions on installing the AMD GPU Driver (amdgpu), see `Rocky Linux native
             installation
-            <https://instinct.docs.amd.com/projects/amdgpu-docs/en/docs-31.70.0/install/detailed-install/package-manager/package-manager-rl.html>`__
+            <https://instinct.docs.amd.com/projects/amdgpu-docs/en/docs-31.70.1/install/detailed-install/package-manager/package-manager-rl.html>`__
             in the AMD Instinct Data Center GPU Documentation.
 
          .. selected:: os=sles
 
             For instructions on installing the AMD GPU Driver (amdgpu), see `SLES
             native installation
-            <https://instinct.docs.amd.com/projects/amdgpu-docs/en/docs-31.70.0/install/detailed-install/package-manager/package-manager-sles.html>`__
+            <https://instinct.docs.amd.com/projects/amdgpu-docs/en/docs-31.70.1/install/detailed-install/package-manager/package-manager-sles.html>`__
             in the AMD Instinct Data Center GPU Documentation.
 
       .. selected:: fam=ryzen
@@ -277,7 +277,7 @@ Installation
 
       .. code-block:: bash
 
-         bash rocm-installer-10.2.0-5.run deps=install amdgpu
+         bash rocm-installer-10.2.0-6.run deps=install amdgpu
 
       .. note::
 
@@ -2238,97 +2238,97 @@ Use the following instructions to install ROCm packages on your system.
 
       .. code-block:: bash
 
-         bash rocm-installer-10.2.0-5.run deps=install rocm gfx=all gpu-access=user
+         bash rocm-installer-10.2.0-6.run deps=install rocm gfx=all gpu-access=user
 
    .. selected:: gfx=gfx950
 
       .. code-block:: bash
 
-         bash rocm-installer-10.2.0-5.run deps=install rocm gfx=gfx950 gpu-access=user
+         bash rocm-installer-10.2.0-6.run deps=install rocm gfx=gfx950 gpu-access=user
 
    .. selected:: gfx=gfx942
 
       .. code-block:: bash
 
-         bash rocm-installer-10.2.0-5.run deps=install rocm gfx=gfx942 gpu-access=user
+         bash rocm-installer-10.2.0-6.run deps=install rocm gfx=gfx942 gpu-access=user
 
    .. selected:: gfx=gfx90a
 
       .. code-block:: bash
 
-         bash rocm-installer-10.2.0-5.run deps=install rocm gfx=gfx90a gpu-access=user
+         bash rocm-installer-10.2.0-6.run deps=install rocm gfx=gfx90a gpu-access=user
 
    .. selected:: gfx=gfx908
 
       .. code-block:: bash
 
-         bash rocm-installer-10.2.0-5.run deps=install rocm gfx=gfx908 gpu-access=user
+         bash rocm-installer-10.2.0-6.run deps=install rocm gfx=gfx908 gpu-access=user
 
    .. selected:: gfx=gfx1201
 
       .. code-block:: bash
 
-         bash rocm-installer-10.2.0-5.run deps=install rocm gfx=gfx1201 gpu-access=user
+         bash rocm-installer-10.2.0-6.run deps=install rocm gfx=gfx1201 gpu-access=user
 
    .. selected:: gfx=gfx1200
 
       .. code-block:: bash
 
-         bash rocm-installer-10.2.0-5.run deps=install rocm gfx=gfx1200 gpu-access=user
+         bash rocm-installer-10.2.0-6.run deps=install rocm gfx=gfx1200 gpu-access=user
 
    .. selected:: gfx=gfx1100
 
       .. code-block:: bash
 
-         bash rocm-installer-10.2.0-5.run deps=install rocm gfx=gfx1100 gpu-access=user
+         bash rocm-installer-10.2.0-6.run deps=install rocm gfx=gfx1100 gpu-access=user
 
    .. selected:: gfx=gfx1101
 
       .. code-block:: bash
 
-         bash rocm-installer-10.2.0-5.run deps=install rocm gfx=gfx1101 gpu-access=user
+         bash rocm-installer-10.2.0-6.run deps=install rocm gfx=gfx1101 gpu-access=user
 
    .. selected:: gfx=gfx1102
 
       .. code-block:: bash
 
-         bash rocm-installer-10.2.0-5.run deps=install rocm gfx=gfx1102 gpu-access=user
+         bash rocm-installer-10.2.0-6.run deps=install rocm gfx=gfx1102 gpu-access=user
 
    .. selected:: gfx=gfx1103
 
       .. code-block:: bash
 
-         bash rocm-installer-10.2.0-5.run deps=install rocm gfx=gfx1103 gpu-access=user
+         bash rocm-installer-10.2.0-6.run deps=install rocm gfx=gfx1103 gpu-access=user
 
    .. selected:: gfx=gfx1030
 
       .. code-block:: bash
 
-         bash rocm-installer-10.2.0-5.run deps=install rocm gfx=gfx1030 gpu-access=user
+         bash rocm-installer-10.2.0-6.run deps=install rocm gfx=gfx1030 gpu-access=user
 
    .. selected:: gfx=gfx1151
 
       .. code-block:: bash
 
-         bash rocm-installer-10.2.0-5.run deps=install rocm gfx=gfx1151 gpu-access=user
+         bash rocm-installer-10.2.0-6.run deps=install rocm gfx=gfx1151 gpu-access=user
 
    .. selected:: gfx=gfx1150
 
       .. code-block:: bash
 
-         bash rocm-installer-10.2.0-5.run deps=install rocm gfx=gfx1150 gpu-access=user
+         bash rocm-installer-10.2.0-6.run deps=install rocm gfx=gfx1150 gpu-access=user
 
    .. selected:: gfx=gfx1152
 
       .. code-block:: bash
 
-         bash rocm-installer-10.2.0-5.run deps=install rocm gfx=gfx1152 gpu-access=user
+         bash rocm-installer-10.2.0-6.run deps=install rocm gfx=gfx1152 gpu-access=user
 
    .. selected:: gfx=gfx1153
 
       .. code-block:: bash
 
-         bash rocm-installer-10.2.0-5.run deps=install rocm gfx=gfx1153 gpu-access=user
+         bash rocm-installer-10.2.0-6.run deps=install rocm gfx=gfx1153 gpu-access=user
 
 .. selected:: i=runfile
    :heading: ROCm meta components
@@ -2491,95 +2491,95 @@ Use the following instructions to install ROCm packages on your system.
 
       .. code-block:: bash
 
-         bash rocm-installer-10.2.0-5.run deps=install rocm gfx=all compo=core,core-dev gpu-access=user
+         bash rocm-installer-10.2.0-6.run deps=install rocm gfx=all compo=core,core-dev gpu-access=user
 
    .. selected:: gfx=gfx950
 
       .. code-block:: bash
 
-         bash rocm-installer-10.2.0-5.run deps=install rocm gfx=gfx950 compo=core,core-dev gpu-access=user
+         bash rocm-installer-10.2.0-6.run deps=install rocm gfx=gfx950 compo=core,core-dev gpu-access=user
 
    .. selected:: gfx=gfx942
 
       .. code-block:: bash
 
-         bash rocm-installer-10.2.0-5.run deps=install rocm gfx=gfx942 compo=core,core-dev gpu-access=user
+         bash rocm-installer-10.2.0-6.run deps=install rocm gfx=gfx942 compo=core,core-dev gpu-access=user
 
    .. selected:: gfx=gfx90a
 
       .. code-block:: bash
 
-         bash rocm-installer-10.2.0-5.run deps=install rocm gfx=gfx90a compo=core,core-dev gpu-access=user
+         bash rocm-installer-10.2.0-6.run deps=install rocm gfx=gfx90a compo=core,core-dev gpu-access=user
 
    .. selected:: gfx=gfx908
 
       .. code-block:: bash
 
-         bash rocm-installer-10.2.0-5.run deps=install rocm gfx=gfx908 compo=core,core-dev gpu-access=user
+         bash rocm-installer-10.2.0-6.run deps=install rocm gfx=gfx908 compo=core,core-dev gpu-access=user
 
    .. selected:: gfx=gfx1201
 
       .. code-block:: bash
 
-         bash rocm-installer-10.2.0-5.run deps=install rocm gfx=gfx1201 compo=core,core-dev gpu-access=user
+         bash rocm-installer-10.2.0-6.run deps=install rocm gfx=gfx1201 compo=core,core-dev gpu-access=user
 
    .. selected:: gfx=gfx1200
 
       .. code-block:: bash
 
-         bash rocm-installer-10.2.0-5.run deps=install rocm gfx=gfx1200 compo=core,core-dev gpu-access=user
+         bash rocm-installer-10.2.0-6.run deps=install rocm gfx=gfx1200 compo=core,core-dev gpu-access=user
 
    .. selected:: gfx=gfx1100
 
       .. code-block:: bash
 
-         bash rocm-installer-10.2.0-5.run deps=install rocm gfx=gfx1100 compo=core,core-dev gpu-access=user
+         bash rocm-installer-10.2.0-6.run deps=install rocm gfx=gfx1100 compo=core,core-dev gpu-access=user
 
    .. selected:: gfx=gfx1101
 
       .. code-block:: bash
 
-         bash rocm-installer-10.2.0-5.run deps=install rocm gfx=gfx1101 compo=core,core-dev gpu-access=user
+         bash rocm-installer-10.2.0-6.run deps=install rocm gfx=gfx1101 compo=core,core-dev gpu-access=user
 
    .. selected:: gfx=gfx1102
 
       .. code-block:: bash
 
-         bash rocm-installer-10.2.0-5.run deps=install rocm gfx=gfx1102 compo=core,core-dev gpu-access=user
+         bash rocm-installer-10.2.0-6.run deps=install rocm gfx=gfx1102 compo=core,core-dev gpu-access=user
 
    .. selected:: gfx=gfx1103
 
       .. code-block:: bash
 
-         bash rocm-installer-10.2.0-5.run deps=install rocm gfx=gfx1103 compo=core,core-dev gpu-access=user
+         bash rocm-installer-10.2.0-6.run deps=install rocm gfx=gfx1103 compo=core,core-dev gpu-access=user
 
    .. selected:: gfx=gfx1030
 
       .. code-block:: bash
 
-         bash rocm-installer-10.2.0-5.run deps=install rocm gfx=gfx1030 compo=core,core-dev gpu-access=user
+         bash rocm-installer-10.2.0-6.run deps=install rocm gfx=gfx1030 compo=core,core-dev gpu-access=user
 
    .. selected:: gfx=gfx1151
 
       .. code-block:: bash
 
-         bash rocm-installer-10.2.0-5.run deps=install rocm gfx=gfx1151 compo=core,core-dev gpu-access=user
+         bash rocm-installer-10.2.0-6.run deps=install rocm gfx=gfx1151 compo=core,core-dev gpu-access=user
 
    .. selected:: gfx=gfx1150
 
       .. code-block:: bash
 
-         bash rocm-installer-10.2.0-5.run deps=install rocm gfx=gfx1150 compo=core,core-dev gpu-access=user
+         bash rocm-installer-10.2.0-6.run deps=install rocm gfx=gfx1150 compo=core,core-dev gpu-access=user
 
    .. selected:: gfx=gfx1152
 
       .. code-block:: bash
 
-         bash rocm-installer-10.2.0-5.run deps=install rocm gfx=gfx1152 compo=core,core-dev gpu-access=user
+         bash rocm-installer-10.2.0-6.run deps=install rocm gfx=gfx1152 compo=core,core-dev gpu-access=user
 
    .. selected:: gfx=gfx1153
 
       .. code-block:: bash
 
-         bash rocm-installer-10.2.0-5.run deps=install rocm gfx=gfx1153 compo=core,core-dev gpu-access=user
+         bash rocm-installer-10.2.0-6.run deps=install rocm gfx=gfx1153 compo=core,core-dev gpu-access=user
 
