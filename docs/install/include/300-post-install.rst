@@ -193,7 +193,7 @@ complete your system configuration and validate the installation.
 
          .. code-block:: shell-session
 
-            AMDSMI Tool: 27.2.0+2a0e6e67 | AMDSMI Library version: 27.2.0 | ROCm version: 10.2.0 | amdgpu version: 7.2.3.31700000 | ionic version: N/A
+            AMDSMI Tool: 27.2.0+2a0e6e67 | AMDSMI Library version: 27.2.0 | ROCm version: 10.2.0 | amdgpu version: 7.2.3.31700100 | ionic version: N/A
 
    .. selected:: i=pip
 
