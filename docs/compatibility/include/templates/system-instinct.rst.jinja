@@ -161,6 +161,18 @@
 {#-- ── Driver list (shared across all Instinct GPUs — use first GPU's list) --#}
 {%- set amdgpu_drivers = instinct_drv[gpu_names[0]].linux.amdgpu -%}
 
+{#-- Footnote marker substitutions, styled like the release notes page
+     (bold, superscript bracketed asterisk linking to the note). --#}
+{%- for d in amdgpu_drivers if d.note is defined %}
+
+.. |amdgpu-fn-ref-{{ d.version | replace('.', '-') }}| raw:: html
+
+   <a href="#system-instinct-amdgpu-note-{{ d.version | replace('.', '-') }}" style="vertical-align:super;font-size:0.75em;"><strong><span class="fn-bracket">[</span>*<span class="fn-bracket">]</span></strong></a>
+{% endfor %}
+.. |amdgpu-fn-mark| raw:: html
+
+   <strong><span class="fn-bracket">[</span>*<span class="fn-bracket">]</span></strong>
+
 .. matrix::
    :show-cond: fam=instinct
 
@@ -241,7 +253,7 @@
       .. matrix-cell::
 
 {% for d in amdgpu_drivers %}
-         `{{ d.version }} <{{ d.url }}>`__
+         `{{ d.version }} <{{ d.url }}>`__{% if d.note is defined %} |amdgpu-fn-ref-{{ d.version | replace('.', '-') }}|{% endif %}
 
 {% endfor %}
 
@@ -262,4 +274,24 @@
 {%- endif %}
 
 {% endfor %}
+{% endfor %}
+{#-- Driver footnotes (Instinct only). Notes in the YAML are HTML for the release
+     notes page; here the known issues are written as RST with links into it. --#}
+{%- for d in amdgpu_drivers if d.note is defined %}
+
+.. selected:: {{ show_cond(gpu_names) }}
+
+   .. _system-instinct-amdgpu-note-{{ d.version | replace('.', '-') }}:
+
+   .. note::
+
+      |amdgpu-fn-mark| The following known issues are observed with AMDGPU Driver {{ d.version }}
+      (paired with ROCm 10.2.0):
+
+      * `GPU Mode2 reset might time out on AMD Instinct MI300A GPUs
+        <../about/release-notes.html#gpu-mode2-reset-might-time-out-on-amd-instinct-mi300a-gpus>`__
+      * `AGFHC rocTwitch and Sprites subtests might fail on AMD Instinct GPUs
+        <../about/release-notes.html#agfhc-roctwitch-and-sprites-subtests-might-fail-on-amd-instinct-gpus>`__
+
+      Both issues are fixed in amdgpu driver 31.70.1 (recommended for ROCm 10.2.0).
 {% endfor %}
