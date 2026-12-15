@@ -40,11 +40,8 @@ rocm_core_sdk:
       support:
         linux:
           instinct: true
-          ryzen:
-            - {gfx: gfx1150, codename: Strix Point}
-            - gfx1151
-            - {gfx: gfx1152, codename: Krackan Point}
-            - gfx1153
+          radeon: [gfx1200, gfx1201]
+          ryzen: [gfx1150, gfx1151, gfx1152, gfx1153]
     ROCm Data Center Tool:
       version: 1.4.0
       changelog: true
