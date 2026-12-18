@@ -153,6 +153,7 @@ DME
 DNN
 DNNL
 DOCA
+DOI
 DOMContentLoaded
 DPM
 DPX
@@ -520,6 +521,7 @@ OpenXLA
 Optim
 Optiq
 Oversubscription
+Ozaki
 PCC
 PCI
 PCIe
@@ -721,6 +723,7 @@ TCIU
 TCP
 TCR
 TF
+TFLOP
 TFLOPS
 TGZ
 THREADGROUPS
@@ -866,6 +869,7 @@ amdrocm
 amdsmi
 api
 aqlprofile
+arXiv
 asan
 asc
 async
@@ -945,6 +949,7 @@ constmem
 constructible
 convolutional
 convolves
+coprime
 copyable
 cpp
 cron
@@ -1233,6 +1238,7 @@ mixtral
 mjx
 mkdir
 mlirmiopen
+moduli
 mtypes
 mul
 multigrid
@@ -1320,6 +1326,7 @@ pst
 px
 py
 pytorch
+quadratically
 quantile
 quantizer
 quasirandom
