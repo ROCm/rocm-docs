@@ -198,6 +198,7 @@ AMD's GPU lineup spans multiple architecture generations:
 * CDNA4 such as MI350X and MI355X
 * RDNA2 such as PRO W6800 and PRO V620
 * RDNA3 such as RX 7900XT and RX 7900XTX
+* RDNA3.5 such as AI Max+ PRO 495 and AI Max 385
 * RDNA4 such as RX 9070 and RX 9070XT
 
 HIP C++ type implementation support
@@ -217,10 +218,12 @@ following table.
       - CDNA4
       - RDNA2
       - RDNA3
+      - RDNA3.5
       - RDNA4
 
     *
       - ``int8_t``, ``uint8_t``
+      - ✅
       - ✅
       - ✅
       - ✅
@@ -238,9 +241,11 @@ following table.
       - ✅
       - ✅
       - ✅
+      - ✅
 
     *
       - ``int32_t``, ``uint32_t``
+      - ✅
       - ✅
       - ✅
       - ✅
@@ -258,6 +263,7 @@ following table.
       - ✅
       - ✅
       - ✅
+      - ✅
 
     *
       - ``__hip_fp4_e2m1``
@@ -265,6 +271,7 @@ following table.
       - ❌
       - ❌
       - ✅
+      - ❌
       - ❌
       - ❌
       - ❌
@@ -278,6 +285,7 @@ following table.
       - ❌
       - ❌
       - ❌
+      - ❌
 
     *
       - ``__hip_fp6_e3m2``
@@ -288,12 +296,14 @@ following table.
       - ❌
       - ❌
       - ❌
+      - ❌
 
     *
       - ``__hip_fp8_e4m3_fnuz``
       - ❌
       - ❌
       - ✅
+      - ❌
       - ❌
       - ❌
       - ❌
@@ -308,6 +318,7 @@ following table.
       - ❌
       - ❌
       - ❌
+      - ❌
 
     *
       - ``__hip_fp8_e4m3``
@@ -315,6 +326,7 @@ following table.
       - ❌
       - ❌
       - ✅
+      - ❌
       - ❌
       - ❌
       - ✅
@@ -327,10 +339,12 @@ following table.
       - ✅
       - ❌
       - ❌
+      - ❌
       - ✅
 
     *
       - ``half``
+      - ✅
       - ✅
       - ✅
       - ✅
@@ -348,6 +362,7 @@ following table.
       - ✅
       - ✅
       - ✅
+      - ✅
 
     *
       - ``float``
@@ -358,9 +373,11 @@ following table.
       - ✅
       - ✅
       - ✅
+      - ✅
 
     *
       - ``double``
+      - ✅
       - ✅
       - ✅
       - ✅
@@ -440,6 +457,13 @@ The following table lists data type support for compute units.
         - ✅
 
       *
+        - RDNA3.5
+        - ✅
+        - ✅
+        - ✅
+        - ✅
+
+      *
         - RDNA4
         - ✅
         - ✅
@@ -502,6 +526,14 @@ The following table lists data type support for compute units.
 
       *
         - RDNA3
+        - ❌
+        - ❌
+        - ❌
+        - ❌
+        - ❌
+
+      *
+        - RDNA3.5
         - ❌
         - ❌
         - ❌
@@ -572,6 +604,14 @@ The following table lists data type support for compute units.
 
       *
         - RDNA3
+        - ✅
+        - ✅
+        - ❌
+        - ✅
+        - ✅
+
+      *
+        - RDNA3.5
         - ✅
         - ✅
         - ❌
@@ -649,6 +689,13 @@ The following table lists data type support for AMD GPU matrix cores.
         - ❌
 
       *
+        - RDNA3.5
+        - ✅
+        - ❌
+        - ❌
+        - ❌
+
+      *
         - RDNA4
         - ✅
         - ❌
@@ -711,6 +758,14 @@ The following table lists data type support for AMD GPU matrix cores.
 
       *
         - RDNA3
+        - ❌
+        - ❌
+        - ❌
+        - ❌
+        - ❌
+
+      *
+        - RDNA3.5
         - ❌
         - ❌
         - ❌
@@ -788,6 +843,14 @@ The following table lists data type support for AMD GPU matrix cores.
         - ❌
 
       *
+        - RDNA3.5
+        - ✅
+        - ✅
+        - ❌
+        - ❌
+        - ❌
+
+      *
         - RDNA4
         - ✅
         - ✅
@@ -840,6 +903,13 @@ page.
 
       *
         - RDNA 3
+        - ❌
+        - ❌
+        - ✅
+        - ✅
+
+      *
+        - RDNA 3.5
         - ❌
         - ❌
         - ✅
@@ -915,6 +985,14 @@ page.
         - ❌
 
       *
+        - RDNA 3.5
+        - ❌
+        - ❌
+        - ❌
+        - ❌
+        - ❌
+
+      *
         - RDNA 4
         - ❌
         - ❌
@@ -978,6 +1056,14 @@ page.
 
       *
         - RDNA 3
+        - ❌
+        - ❌
+        - ❌
+        - ✅
+        - ❌
+
+      *
+        - RDNA 3.5
         - ❌
         - ❌
         - ❌
