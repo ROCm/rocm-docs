@@ -1404,7 +1404,7 @@ See the [ROCm 10.1.0 release notes](https://rocm.docs.amd.com/en/docs-10.1.0/abo
 
 ### **HIPIFY** (10.1.0)
 
-### Added
+#### Added
 
 * Partial support for CUDA 13.2.0.
 * cuDNN 9.25.0 support.
@@ -2703,7 +2703,7 @@ for a complete overview of this release.
 
 ### **HIPIFY** (7.14.0)
 
-### Added
+#### Added
 
 * cuDNN 9.20.0 support
 * cuTENSOR 2.6.0.0 support
