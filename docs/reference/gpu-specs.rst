@@ -317,7 +317,6 @@ For more information about ROCm hardware compatibility, see the ROCm `Compatibil
           - Name
           - Architecture
           - LLVM target name
-
           - VRAM (GiB)
           - Compute Units
           - Wavefront Size
@@ -494,6 +493,42 @@ For more information about ROCm hardware compatibility, see the ROCm `Compatibil
           - 32
           - 11
           - 0
+        *
+          - Radeon PRO W6800
+          - RDNA2
+          - gfx1030
+          - 32
+          - 60
+          - 32 or 64
+          - 128
+          - 128
+          - 4
+          - 128
+          - 16
+          - 16
+          - 32
+          - 512
+          - 32
+          - 10
+          - 3
+        *
+          - Radeon PRO V620
+          - RDNA2
+          - gfx1030
+          - 32
+          - 72
+          - 32 or 64
+          - 128
+          - 128
+          - 4
+          - 128
+          - 16
+          - 16
+          - 32
+          - 512
+          - 32
+          - 10
+          - 3
 
   .. tab-item:: AMD Radeon GPUs
 
