@@ -23,6 +23,13 @@ Prerequisites
    Before installing ROCm |ROCM_VERSION|, ensure your system meets
    all prerequisites. To confirm that your system is supported, see the
    :doc:`Compatibility matrix </compatibility/compatibility-matrix>`.
+   .. note::
+
+      The HIP SDK is intended for developers building applications with
+      HIP. If you are setting up a third-party application that uses AMD
+      GPU acceleration, consult that application's documentation to
+      determine whether the HIP SDK is required. Requirements may differ
+      from those for a direct ROCm installation.
 
 .. ====================================================== DOCKER REQUIREMENTS ==
 
