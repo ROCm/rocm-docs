@@ -565,7 +565,7 @@ For more information about ROCm hardware compatibility, see the ROCm `Compatibil
           - 32
           - 10
           - 3
-        *
+       *
           - Radeon PRO V620
           - RDNA2
           - gfx1030
