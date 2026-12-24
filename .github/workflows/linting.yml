@@ -19,4 +19,4 @@ jobs:
     name: Documentation
     permissions:
       contents: read
-    uses: ROCm/rocm-docs-core/.github/workflows/linting.yml@abe4b136338828af02c3dac5b23d60e25ecd10ee # develop
+    uses: ROCm/rocm-docs-core/.github/workflows/linting.yml@1d4425c48c854b8f4ad8dd65faa9919880ea74c6 # develop
